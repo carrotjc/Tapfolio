@@ -1,0 +1,156 @@
+# Tapfolio – Testing Notes
+
+Tapfolio is an Android app that turns an NFC sticker into a digital portfolio.
+The sticker stores only a link; the portfolio itself is stored online.
+
+This document explains how the app was tested: the automated tests, a manual
+test checklist, and what cannot be tested yet.
+
+**Current phase:** UI-first. All screens work with **fake data** (no Firebase,
+no real NFC), so the app can be tested in Chrome. Firebase and real NFC tests
+will be added in the next phases (see the last section).
+
+---
+
+## 1. How to run
+
+| What | Command |
+|---|---|
+| Run the app in Chrome | `flutter run -d chrome` |
+| Run all automated tests | `flutter test` |
+| Check the code for problems | `flutter analyze` |
+
+**Demo account:** `student@example.com` / `password123`
+(or tap **Use demo account** on the login screen).
+
+Fake data resets every time the app restarts.
+
+---
+
+## 2. Automated tests
+
+63 automated tests. Last result: **all passed**, and `flutter analyze` found
+**no issues**.
+
+| Test file | Tests | What it checks |
+|---|---|---|
+| `widget_test.dart` | 6 | Login validation, wrong password, demo login shows only *my* portfolios, delete with confirm (Cancel and Delete), register password match, new account sees an empty dashboard |
+| `portfolio_form_test.dart` | 8 | Full name required, bad email / phone / website rejected, an added link needs a title and a valid address, remove link, saved link shows in the view, create adds a card to the dashboard, edit pre-fills the form and saves, "Discard changes?" on back |
+| `portfolio_validators_test.dart` | 8 | Every form rule on its own (name length, email, phone digits, website format, `https://` added, bio limit, link title, link address) |
+| `portfolio_view_test.dart` | 6 | View shows details, links with their titles, empty fields hidden, tap to copy, edit from the view, **no Edit button on someone else's portfolio** |
+| `scan_logic_test.dart` | 7 | Reading the portfolio id from a sticker link; deciding *unregistered / mine / someone else's* |
+| `scan_screen_test.dart` | 7 | Each scan result on screen; full register flow (form → save → write sticker); **asks before replacing data on a sticker**; the searching pulse moves, but stands still when "remove animations" is on |
+| `settings_screen_test.dart` | 3 | Email and mode shown, sign out (Cancel and confirm), info dialogs |
+| `fake_card_repository_test.dart` | 3 | Create, read, update, delete on the fake database; list returns only the owner's portfolios |
+| `theme_test.dart` | 5 | Dark is the default; the choice is saved and restored after a restart; unknown saved value falls back to dark; exact brand colors and Sora font; Settings switch changes the whole app |
+| `logo_test.dart` | 4 | Logo symbol, wordmark and app icon draw without errors in dark and light; screen readers hear "Tapfolio"; login shows the wordmark |
+| `startup_splash_test.dart` | 4 | Startup animation plays while the app loads underneath, blocks taps while playing, then gets out of the way; "remove animations" setting gives a short still version; does not replay after sign in / sign out |
+| `responsive_test.dart` | 1 (runs at 2 sizes) | Every screen on a 320 × 568 phone and a 1440 × 900 desktop, using the longest allowed text in every field. Fails if anything overflows |
+
+---
+
+**How the widget tests run:** they use the phone's "remove animations"
+setting, so endless animations (the scan pulse) stand still and each test can
+finish. The `settle()` helper in `test/test_helpers.dart` also moves the clock
+forward 1 second, so the fake 0.3–0.8 s network delays pass. The startup
+animation tests switch "remove animations" off to check the real motion.
+
+## 3. Manual test checklist (Chrome)
+
+Fill in the **Result** column while testing (Pass / Fail + note).
+
+### Login and register
+
+| # | Steps | Expected result | Result |
+|---|---|---|---|
+| A1 | Tap **Sign in** with empty fields | "Enter your email." and "Enter your password." under the fields | |
+| A2 | Demo email + wrong password → Sign in | Message "Email or password is incorrect."; stays on login | |
+| A3 | **Use demo account** → Sign in | Spinner, then dashboard; message "Signed in successfully." | |
+| A4 | Create an account → two different passwords | "Passwords do not match." | |
+| A5 | Register `student@example.com` again | "An account already uses that email." | |
+| A6 | Register a new email (matching passwords) | Dashboard with "No portfolios yet" | |
+| A7 | Tap the eye icon in a password field | Password is shown / hidden | |
+
+### Dashboard (demo account)
+
+| # | Steps | Expected result | Result |
+|---|---|---|---|
+| D1 | Open the dashboard | 2 "Alex Rivera" cards and "2 portfolios"; Jamie Cruz is **not** listed | |
+| D2 | ⋮ → Delete → Cancel | Nothing changes | |
+| D3 | ⋮ → Delete → Delete | "Portfolio deleted."; count becomes 1 | |
+| D4 | Pull down on the list | List reloads | |
+
+### Portfolio form
+
+| # | Steps | Expected result | Result |
+|---|---|---|---|
+| F1 | Scan → Blank sticker → Register → Create with empty name | "Enter your full name." and "Please fix the highlighted fields." | |
+| F2 | Email `abc`, phone `12ab`, website `no dot` | Each field shows its own error | |
+| F3 | Website `example.com` → save → open the view | Website shows `https://example.com` | |
+| F4 | ⋮ → Edit | Fields pre-filled; **Save changes** disabled until something changes | |
+| F6 | **Add link** → leave Link title empty, Link address `not a link` → save | "Give this link a title…" and an address error | |
+| F7 | **Add link** → title `My Behance`, address `behance.net/sam` → save → open the view | Under **Links**: "My Behance" with `https://behance.net/sam` | |
+| F8 | Add 2 links → ✕ on one | That link is removed; after 5 links the button says "Maximum of 5 links" | |
+| F5 | Change a field → back arrow | "Discard changes?" with Keep editing / Discard | |
+
+### Read-only view
+
+| # | Steps | Expected result | Result |
+|---|---|---|---|
+| V1 | Tap the "IT Student" card | Details, "Your portfolio" badge, Edit button, sticker link | |
+| V2 | Tap the email, then paste elsewhere | "Email copied."; the email is pasted | |
+| V3 | Open the "Photographer" card | Phone, website and Links section are hidden (empty) | |
+| V5 | Open the "IT Student" card | **Links** section shows "GitHub" and "LinkedIn"; tap copies the link | |
+| V4 | Edit from the view and save | View shows the new values right away | |
+
+### Scan (pretend stickers)
+
+| # | Steps | Expected result | Result |
+|---|---|---|---|
+| S1 | Blank sticker → Register → fill in → Create | "Writing to the sticker…", then "Sticker registered" with the link; **Done** → new card on the dashboard | |
+| S2 | Sticker with other data → Register | "Replace the data on this sticker?"; Cancel stays, Replace opens the form | |
+| S3 | Sticker of a deleted portfolio | "Not registered … does not exist anymore" | |
+| S4 | My sticker | "Your sticker" with Edit and View | |
+| S5 | Someone else's sticker → View | "View only" badge, **no** Edit button | |
+| S6 | Sign in with a new account → My sticker | Shown as "Someone else's sticker" (ownership comes from the account) | |
+
+### Settings
+
+| # | Steps | Expected result | Result |
+|---|---|---|---|
+| T1 | Gear icon | Account email and "Demo mode" shown | |
+| T2 | Sign out → Cancel | Stays signed in | |
+| T3 | Sign out → Sign out | Spinner, then login screen with "Signed out." | |
+| T5 | Appearance → **Light**, go back; restart the app | Whole app turns light and **stays light after restart**; **Dark** switches back | |
+| T6 | Look at the login screen in dark and light | Tapfolio wordmark: custom T with blue waves + "apfolio"; T is white on dark, navy on light | |
+| T7 | Install on the phone, look at the home screen | Tapfolio app icon (navy square, white T, blue waves) instead of the Flutter logo | |
+| T8 | Start the app | Navy screen (no white flash) → T fades in with a glow → waves light up and rings ripple out → "apfolio" slides in → fades into the app (~2.6 s) | |
+| T9 | Sign in, sign out, go back and forth | The animation does **not** play again until the app is restarted | |
+| T10 | Phone: Settings → Accessibility → "Remove animations" on → start the app | Short still logo (~0.7 s), no movement | |
+| T11 | Login on a phone-width window, then a wide window (≥ 900 px) | Phone: wordmark top-left, big heading, form without a box. Wide: brand panel ("Your portfolio, one tap away.") on the left, form on the right | |
+| T12 | Dashboard | Wordmark top-left, "My portfolios" + count badge, cards with gradient initials and info chips; ⋮ → Delete is red. Wide window: 2 columns | |
+| T13 | New account (empty dashboard) | Tapfolio symbol in a glow, "No portfolios yet", **Scan a sticker** button opens the scan screen | |
+| T14 | Open a portfolio | Profile card (gradient initials, name, title, ownership badge, small T in the corner); Links show the owner's title first; **Edit portfolio** fixed at the bottom (own portfolio only) | |
+| T15 | Edit form: scroll to the bottom; on a wide window type a new name | **Save changes** always visible at the bottom; wide window shows a live preview that updates while typing | |
+| T16 | Open Scan | Rings keep rippling out from the Tapfolio symbol while waiting, reading and writing; results show a colored circle (violet = not registered, blue = yours, grey = someone else's) and the portfolio with gradient initials | |
+| T17 | Settings | Gradient initial next to your email, tinted icons on every row, red Sign out | |
+| T4 | About Tapfolio → View licenses | Version 1.0.0; licenses page opens | |
+
+### Responsive layout
+
+| # | Steps | Expected result | Result |
+|---|---|---|---|
+| R1 | Chrome DevTools (F12) → phone view → iPhone SE | Nothing cut off; footer links wrap to a second line | |
+| R2 | Wide Chrome window | Content stays centered (max ~600 px), not stretched | |
+
+---
+
+## 4. Not tested yet (next phases)
+
+| Area | Why not yet | How it will be tested |
+|---|---|---|
+| Firebase Auth (real accounts) | Fake login is used in the UI phase | Register / login / wrong password with real accounts |
+| Firestore (real saving) | Fake database is used | Create, edit, delete; check the data in the Firebase console; data stays after restart |
+| Firestore security rules | Needs Firebase | A second account must **not** be able to edit or delete someone else's portfolio |
+| Reading / writing real stickers | Chrome and the emulator have no NFC | On a real Android phone with blank and used NTAG stickers |
+| Public portfolio web page | Not built yet | Tap a sticker with a phone that does not have the app; invalid id shows "Portfolio not found" |

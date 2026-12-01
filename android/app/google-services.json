@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "227883000625",
+    "project_id": "tapfolio-cd6af",
+    "storage_bucket": "tapfolio-cd6af.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:227883000625:android:a5302c6979d892531b8610",
+        "android_client_info": {
+          "package_name": "com.tapfolio"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAiWRoDPa-JdmWBRE7TwlXXq_DnK5SdJ1Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
