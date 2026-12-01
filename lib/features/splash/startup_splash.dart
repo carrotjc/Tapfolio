@@ -158,9 +158,9 @@ class _SplashFrame extends StatelessWidget {
       child: Transform.scale(
         scale: 1 + 0.04 * exit, // slight zoom while fading into the app
         // Material (not just a color) so the text gets proper text styles;
-        // same navy as the native splash, so the hand-over is invisible.
+        // same black as the native splash, so the hand-over is invisible.
         child: Material(
-          color: AppColors.midnightNavy,
+          color: AppColors.black,
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -173,7 +173,7 @@ class _SplashFrame extends StatelessWidget {
                   gradient: RadialGradient(
                     colors: [
                       AppColors.electricBlue.withValues(alpha: 0.45 * glow),
-                      AppColors.electricViolet.withValues(alpha: 0.15 * glow),
+                      AppColors.glowBlue.withValues(alpha: 0.20 * glow),
                       Colors.transparent,
                     ],
                     stops: const [0.0, 0.45, 1.0],

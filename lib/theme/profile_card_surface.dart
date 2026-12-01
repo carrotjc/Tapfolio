@@ -4,7 +4,7 @@ import 'app_colors.dart';
 import 'tapfolio_logo.dart';
 
 /// The "digital profile card" look: a raised panel lit by a soft
-/// violet/blue glow in the lower right, with the small Tapfolio symbol in the
+/// blue glow in the lower right, with the small Tapfolio symbol in the
 /// top-right corner, like a physical card with a logo.
 ///
 /// Used for the profile card in the read-only view and the live preview in
@@ -29,7 +29,7 @@ class ProfileCardSurface extends StatelessWidget {
           center: const Alignment(1.0, 1.1),
           radius: 1.3,
           colors: [
-            AppColors.electricViolet.withValues(alpha: isDark ? 0.35 : 0.14),
+            AppColors.glowBlue.withValues(alpha: isDark ? 0.40 : 0.16),
             AppColors.electricBlue.withValues(alpha: isDark ? 0.12 : 0.06),
             scheme.surfaceContainer,
           ],

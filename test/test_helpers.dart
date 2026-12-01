@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tapfolio_v1/app_routes.dart';
 import 'package:tapfolio_v1/features/auth/auth_provider.dart';
 import 'package:tapfolio_v1/features/auth/fake_auth_service.dart';
@@ -34,6 +35,9 @@ Future<void> pumpApp(
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   }
+
+  // Empty fake phone storage (used by "Remember me" on the login screen).
+  SharedPreferences.setMockInitialValues({});
 
   await tester.pumpWidget(
     MultiProvider(
@@ -72,7 +76,7 @@ Future<void> signInAsDemo(WidgetTester tester) async {
     find.byType(TextFormField).at(1),
     FakeAuthService.demoPassword,
   );
-  await tester.tap(find.text('Sign in'));
+  await tester.tap(find.text('Login'));
   await settle(tester);
 }
 

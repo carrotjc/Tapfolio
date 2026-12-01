@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../theme/app_spacing.dart';
+import '../../theme/circle_icon_button.dart';
+import '../../theme/glass_card.dart';
 import '../../app_config.dart';
 import '../../app_messages.dart';
 import '../auth/auth_provider.dart';
@@ -80,16 +83,24 @@ class SettingsScreen extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(
+        leading: const CircleBackButton(),
+        leadingWidth: 68,
+        title: const Text('Settings'),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screen,
+              AppSpacing.sm,
+              AppSpacing.screen,
+              AppSpacing.xxl,
+            ),
             children: [
               const _SectionTitle('Account'),
-              Card(
-                clipBehavior: Clip.antiAlias,
+              GlassCard(
                 child: Column(
                   children: [
                     ListTile(
@@ -124,7 +135,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const _SectionTitle('Appearance'),
-              Card(
+              GlassCard(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   // Narrow phones: words only (with icons the words would
@@ -167,7 +178,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const _SectionTitle('App'),
-              Card(
+              GlassCard(
                 child: ListTile(
                   leading: _RowIcon(
                     useFakeData
@@ -185,8 +196,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               const _SectionTitle('About'),
-              Card(
-                clipBehavior: Clip.antiAlias,
+              GlassCard(
                 child: Column(
                   children: [
                     ListTile(

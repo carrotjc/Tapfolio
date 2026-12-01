@@ -38,7 +38,7 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Sign out'));
     await settle(tester);
 
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Your portfolio is one tap away.'), findsOneWidget);
     expect(find.text('Signed out.'), findsOneWidget);
   });
 

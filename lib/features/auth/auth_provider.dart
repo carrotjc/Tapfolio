@@ -60,6 +60,10 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> signOut() => _run(_authService.signOut);
 
+  Future<void> sendPasswordReset({required String email}) {
+    return _run(() => _authService.sendPasswordReset(email: email));
+  }
+
   /// Turns [isLoading] on while [action] runs, so buttons can be disabled.
   /// Errors are passed on to the screen, which shows them in a SnackBar.
   Future<void> _run(Future<void> Function() action) async {

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/app_spacing.dart';
+import '../../theme/circle_icon_button.dart';
+import '../../theme/stat_chip.dart';
+import '../../theme/glass_card.dart';
 import '../../theme/initials_avatar.dart';
 import '../card/card_format.dart';
 import '../card/card_model.dart';
@@ -23,12 +27,16 @@ class PortfolioTile extends StatelessWidget {
     final subtitle = titleLine(card.title, card.organization);
     final linkCount = card.links.length;
 
-    return Card(
-      clipBehavior: Clip.antiAlias, // keeps the tap ripple inside the corners
+    return GlassCard(
       child: InkWell(
         onTap: () => onAction(PortfolioAction.view),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 4, 16),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+          ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -61,15 +69,15 @@ class PortfolioTile extends StatelessWidget {
                       runSpacing: 6,
                       children: [
                         if (linkCount > 0)
-                          _InfoChip(
+                          StatChip(
                             icon: Icons.link,
-                            text:
+                            label:
                                 '$linkCount ${linkCount == 1 ? 'link' : 'links'}',
                           ),
                         if (card.updatedAt != null)
-                          _InfoChip(
+                          StatChip(
                             icon: Icons.schedule,
-                            text: 'Updated ${formatDate(card.updatedAt!)}',
+                            label: 'Updated ${formatDate(card.updatedAt!)}',
                           ),
                       ],
                     ),
@@ -78,6 +86,9 @@ class PortfolioTile extends StatelessWidget {
               ),
               PopupMenuButton<PortfolioAction>(
                 tooltip: 'Options',
+                // Same round see-through look as the other top-bar buttons.
+                style: CircleIconButton.styleOf(context),
+                icon: const Icon(Icons.more_horiz),
                 onSelected: onAction,
                 itemBuilder: (_) => [
                   const PopupMenuItem(
@@ -110,43 +121,6 @@ class PortfolioTile extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Small grey pill with an icon, e.g. "2 links" or "Updated 2 Nov 2026".
-class _InfoChip extends StatelessWidget {
-  const _InfoChip({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: scheme.onSurfaceVariant),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              text,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
       ),
     );
   }

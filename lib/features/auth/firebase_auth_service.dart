@@ -47,12 +47,21 @@ class FirebaseAuthService implements AuthService {
     }
   }
 
+  @override
+  Future<void> sendPasswordReset({required String email}) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email);
+    } on FirebaseAuthException catch (error) {
+      throw AuthException(_messageFor(error));
+    }
+  }
+
   /// Turns Firebase error codes into messages a normal user understands.
   String _messageFor(FirebaseAuthException error) {
     return switch (error.code) {
       'email-already-in-use' => 'An account already uses that email.',
+      'user-not-found' => 'No account uses that email.',
       'invalid-credential' ||
-      'user-not-found' ||
       'wrong-password' => 'Email or password is incorrect.',
       'invalid-email' => 'Enter a valid email address.',
       'weak-password' => 'Choose a password with at least 6 characters.',

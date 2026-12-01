@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../theme/circle_icon_button.dart';
+import '../../theme/glass_card.dart';
 import '../../app_config.dart';
 import '../../app_messages.dart';
 import '../../app_routes.dart';
@@ -8,7 +10,7 @@ import '../auth/auth_provider.dart';
 import '../card/card_format.dart';
 import '../card/card_model.dart';
 import '../card/card_repository.dart';
-import '../../theme/brand_button.dart';
+import '../../theme/pill_button.dart';
 import '../../theme/initials_avatar.dart';
 import 'scan_logic.dart';
 import 'scan_pulse.dart';
@@ -183,7 +185,11 @@ class _ScanScreenState extends State<ScanScreen> {
     return PopScope(
       canPop: !busy, // don't leave in the middle of reading or writing
       child: Scaffold(
-        appBar: AppBar(title: const Text('Scan a sticker')),
+        appBar: AppBar(
+          leading: const CircleBackButton(),
+          leadingWidth: 68,
+          title: const Text('Scan a sticker'),
+        ),
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
@@ -224,8 +230,7 @@ class _ScanScreenState extends State<ScanScreen> {
         padding: const EdgeInsets.only(left: 4, bottom: 10),
         child: Text('Pretend stickers', style: theme.textTheme.titleSmall),
       ),
-      Card(
-        clipBehavior: Clip.antiAlias,
+      GlassCard(
         child: Column(
           children: [
             for (var i = 0; i < pretendTags.length; i++) ...[
@@ -283,11 +288,7 @@ class _ScanScreenState extends State<ScanScreen> {
           ),
         ],
         const SizedBox(height: 28),
-        BrandButton(
-          label: 'Register this sticker',
-          icon: Icons.edit_note,
-          onPressed: _register,
-        ),
+        PillButton(label: 'Register this sticker', onPressed: _register),
         const SizedBox(height: 12),
         scanAgain,
       ],
@@ -297,11 +298,7 @@ class _ScanScreenState extends State<ScanScreen> {
         const SizedBox(height: 20),
         _CardSummary(card: card!),
         const SizedBox(height: 28),
-        BrandButton(
-          label: 'Edit portfolio',
-          icon: Icons.edit_outlined,
-          onPressed: () => _editMine(card),
-        ),
+        PillButton(label: 'Edit portfolio', onPressed: () => _editMine(card)),
         const SizedBox(height: 12),
         OutlinedButton.icon(
           onPressed: () => _open(AppRoutes.portfolioView, card),
@@ -317,9 +314,8 @@ class _ScanScreenState extends State<ScanScreen> {
         const SizedBox(height: 20),
         _CardSummary(card: card!),
         const SizedBox(height: 28),
-        BrandButton(
+        PillButton(
           label: 'View portfolio',
-          icon: Icons.visibility_outlined,
           onPressed: () => _open(AppRoutes.portfolioView, card),
         ),
         const SizedBox(height: 12),
@@ -343,11 +339,7 @@ class _ScanScreenState extends State<ScanScreen> {
       const SizedBox(height: 12),
       _InfoBox(icon: Icons.link, text: card.publicUrl),
       const SizedBox(height: 28),
-      BrandButton(
-        label: 'Done',
-        icon: Icons.done,
-        onPressed: () => Navigator.pop(context),
-      ),
+      PillButton(label: 'Done', onPressed: () => Navigator.pop(context)),
       const SizedBox(height: 12),
       OutlinedButton.icon(
         onPressed: _scanAnother,
@@ -460,7 +452,7 @@ class _CardSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final subtitle = titleLine(card.title, card.organization);
-    return Card(
+    return GlassCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(

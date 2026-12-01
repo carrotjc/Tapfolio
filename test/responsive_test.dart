@@ -73,7 +73,7 @@ void main() {
       await pumpApp(tester, screenSize: entry.value);
 
       // Login and register (not signed in yet).
-      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Your portfolio is one tap away.'), findsOneWidget);
       await visit(tester, AppRoutes.register);
 
       // Sign in.
@@ -85,7 +85,7 @@ void main() {
         find.byType(TextFormField).at(1),
         FakeAuthService.demoPassword,
       );
-      await tapVisible(tester, find.text('Sign in'));
+      await tapVisible(tester, find.text('Login'));
       expect(find.text('My portfolios'), findsOneWidget);
 
       // Every other screen, with the longest possible portfolio.

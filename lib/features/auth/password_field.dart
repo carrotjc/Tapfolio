@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'auth_form_layout.dart';
+
 /// A password text field with an eye button to show or hide the text.
 /// Stateful because it remembers whether the password is visible.
 class PasswordField extends StatefulWidget {
@@ -41,13 +43,18 @@ class _PasswordFieldState extends State<PasswordField> {
       decoration: InputDecoration(
         labelText: widget.label,
         helperText: widget.helperText,
-        prefixIcon: const Icon(Icons.lock_outline),
-        suffixIcon: IconButton(
-          tooltip: _hidden ? 'Show password' : 'Hide password',
-          icon: Icon(
-            _hidden ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+        prefixIcon: AuthFormLayout.fieldIcon(Icons.lock_outline),
+        suffixIcon: Padding(
+          padding: const EdgeInsetsDirectional.only(end: 8),
+          child: IconButton(
+            tooltip: _hidden ? 'Show password' : 'Hide password',
+            icon: Icon(
+              _hidden
+                  ? Icons.visibility_off_outlined
+                  : Icons.visibility_outlined,
+            ),
+            onPressed: () => setState(() => _hidden = !_hidden),
           ),
-          onPressed: () => setState(() => _hidden = !_hidden),
         ),
       ),
     );

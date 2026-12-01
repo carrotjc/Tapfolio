@@ -33,11 +33,13 @@ Only full name is required. Links are saved as a `links` list of
 ## Stack
 Flutter, Dart, Material 3, Provider, Navigator named routes, firebase_core,
 firebase_auth, cloud_firestore, nfc_manager (check its current API, do not use
-old tutorials), shared_preferences (saves the theme choice). Brand colors, Sora
-font, dark (default) + light themes live in lib/theme/; screens never hard-code
+old tutorials), shared_preferences (saves the theme choice and the "Remember me" email).
+Brand colors, Poppins font, dark (default) + light themes live in lib/theme/; screens never hard-code
 colors. Shared brand pieces in lib/theme/: BrandButton (one main action per
 screen), BottomActionBar (keeps that button fixed at the bottom),
-InitialsAvatar, ProfileCardSurface, BrandBackground. The logo is drawn in code (lib/theme/tapfolio_logo.dart); after
+InitialsAvatar, ProfileCardSurface, BrandBackground (black + two slowly
+drifting blue glows, still when "remove animations" is on), PillInputBorder
+(grey pill text fields). The logo is drawn in code (lib/theme/tapfolio_logo.dart); after
 changing it, regenerate the Android/web icons with
 `flutter test tool/generate_icons.dart`. Folder structure is feature-first:
 lib/features/{auth,card,home,nfc,settings,splash}.
@@ -46,6 +48,9 @@ lib/features/{auth,card,home,nfc,settings,splash}.
 - Brand redesign done (R1-R8): colors, Sora, logo + app icons, startup
   animation, all screens restyled; checked in dark/light at 320 px, phone and
   wide sizes.
+- Login design applied (from the user's SVG): black background, Poppins,
+  pill fields/buttons, Remember me, Forgot password? (AuthService
+  .sendPasswordReset). Other screens follow through the theme.
 - UI phase done: every screen works with fake data (`useFakeData = true` in
   lib/app_config.dart). Screens only use the `AuthService` / `CardRepository`
   contracts, so Firebase = new implementations + flip the switch.

@@ -37,4 +37,8 @@ abstract class AuthService {
   Future<void> createAccount({required String email, required String password});
 
   Future<void> signOut();
+
+  /// Sends a "reset your password" email to [email].
+  /// Throws [AuthException] if no account uses that email.
+  Future<void> sendPasswordReset({required String email});
 }

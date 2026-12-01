@@ -64,17 +64,18 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # Brand font: Sora (SIL Open Font License, see assets/fonts/OFL.txt).
-  # Bundled in the app so it works offline. Medium (500) falls back to
-  # the closest weight.
+  # Brand font: Poppins (SIL Open Font License, see assets/fonts/OFL.txt).
+  # Bundled in the app so it works offline.
   fonts:
-    - family: Sora
+    - family: Poppins
       fonts:
-        - asset: assets/fonts/Sora-Regular.ttf
+        - asset: assets/fonts/Poppins-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Sora-SemiBold.ttf
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Sora-Bold.ttf
+        - asset: assets/fonts/Poppins-Bold.ttf
           weight: 700
 
   # To add assets to your application, add an assets section, like this:

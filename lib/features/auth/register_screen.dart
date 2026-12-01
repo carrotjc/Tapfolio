@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../app_messages.dart';
-import '../../theme/brand_button.dart';
+import '../../theme/pill_button.dart';
 import 'auth_form_layout.dart';
 import 'auth_provider.dart';
 import 'auth_service.dart';
@@ -60,16 +60,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
       fields: [
         TextFormField(
           controller: _emailController,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: 'Email',
-            prefixIcon: Icon(Icons.mail_outline),
+            prefixIcon: AuthFormLayout.fieldIcon(Icons.mail_outline),
           ),
           keyboardType: TextInputType.emailAddress,
           autofillHints: const [AutofillHints.email],
           textInputAction: TextInputAction.next,
           validator: validateEmail,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
         PasswordField(
           controller: _passwordController,
           label: 'Password',
@@ -78,7 +78,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           textInputAction: TextInputAction.next,
           validator: validateNewPassword,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
         PasswordField(
           controller: _confirmController,
           label: 'Confirm password',
@@ -94,25 +94,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
           },
         ),
         const SizedBox(height: 28),
-        BrandButton(
+        PillButton(
           label: 'Create account',
           isLoading: isLoading,
           onPressed: _submit,
         ),
       ],
       footer: [
-        // Wrap (not Row): moves the button to a new line on narrow screens
-        // instead of overflowing.
-        Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            const Text('Already have an account?'),
-            TextButton(
-              onPressed: isLoading ? null : () => Navigator.pop(context),
-              child: const Text('Sign in'),
-            ),
-          ],
+        AuthFooterLink(
+          question: 'Already have an account?',
+          linkText: 'Login',
+          onPressed: isLoading ? null : () => Navigator.pop(context),
         ),
       ],
     );

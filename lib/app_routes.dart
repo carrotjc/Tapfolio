@@ -8,7 +8,7 @@ import 'features/card/portfolio_view_screen.dart';
 import 'features/nfc/scan_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/splash/startup_splash.dart';
-import 'theme/brand_background.dart';
+import 'theme/app_background.dart';
 
 /// All named routes in one place.
 /// Login and Home have no route of their own: AuthGate shows the right one.
@@ -25,11 +25,11 @@ class AppRoutes {
   static const scan = '/scan';
   static const settings = '/settings';
 
-  /// Every screen, wrapped in the brand background (navy + soft glow).
+  /// Every screen, wrapped in the brand background (black + drifting blue glows).
   /// Scaffolds are transparent in the theme, so the glow shows through.
   static Map<String, WidgetBuilder> get routes => {
     for (final MapEntry(key: name, value: build) in _screens.entries)
-      name: (context) => BrandBackground(child: build(context)),
+      name: (context) => AppBackground(child: build(context)),
   };
 
   static Map<String, WidgetBuilder> get _screens => {

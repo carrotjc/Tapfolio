@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_theme.dart';
 
-/// The main call-to-action button: electric blue fading into violet, with
-/// a soft blue glow. Use it for the ONE most important action on a screen
-/// (Sign in, Create portfolio, Save changes...). Other buttons stay plain.
+/// The main call-to-action button: a solid electric-blue pill with a soft
+/// blue glow under it. Use it for the ONE most important action on a screen
+/// (Login, Create portfolio, Save changes...). Other buttons stay plain.
 ///
 /// It is a normal FilledButton underneath, so keyboard, focus and screen
 /// readers work the same as any button.
@@ -26,12 +26,6 @@ class BrandButton extends StatelessWidget {
 
   /// Shows a spinner instead of the label and ignores taps.
   final bool isLoading;
-
-  static const gradient = LinearGradient(
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
-    colors: [AppColors.electricBlue, Color(0xFF4A58F8)],
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -62,40 +56,31 @@ class BrandButton extends StatelessWidget {
     return DecoratedBox(
       // The glow sits outside the button, under it.
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+        borderRadius: BorderRadius.circular(AppTheme.radiusPill),
         boxShadow: active
             ? [
                 BoxShadow(
-                  color: AppColors.electricBlue.withValues(alpha: 0.30),
-                  blurRadius: 20,
-                  offset: const Offset(0, 6),
+                  color: AppColors.electricBlue.withValues(alpha: 0.35),
+                  blurRadius: 24,
+                  offset: const Offset(0, 8),
                 ),
               ]
             : null,
       ),
       child: FilledButton(
         onPressed: isLoading ? null : onPressed,
-        clipBehavior: Clip.antiAlias, // keeps the gradient inside the corners
-        style:
-            FilledButton.styleFrom(
-              foregroundColor: Colors.white,
-              disabledForegroundColor: active
-                  ? Colors.white
-                  : scheme.onSurface.withValues(alpha: 0.38),
-              backgroundColor: Colors.transparent,
-              disabledBackgroundColor: active
-                  ? Colors.transparent
-                  : scheme.surfaceContainerHigh,
-              shadowColor: Colors.transparent,
-            ).copyWith(
-              // Paints the gradient behind the label (only when active).
-              backgroundBuilder: (context, states, child) => active
-                  ? DecoratedBox(
-                      decoration: const BoxDecoration(gradient: gradient),
-                      child: child,
-                    )
-                  : child!,
-            ),
+        style: FilledButton.styleFrom(
+          foregroundColor: Colors.white,
+          backgroundColor: AppColors.electricBlue,
+          // While loading the button is disabled but keeps its blue look.
+          disabledForegroundColor: active
+              ? Colors.white
+              : scheme.onSurface.withValues(alpha: 0.38),
+          disabledBackgroundColor: active
+              ? AppColors.electricBlue
+              : scheme.surfaceContainerHigh,
+          shadowColor: Colors.transparent,
+        ),
         child: content,
       ),
     );

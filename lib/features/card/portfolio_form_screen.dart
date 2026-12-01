@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../theme/app_spacing.dart';
+import '../../theme/circle_icon_button.dart';
 import '../../app_messages.dart';
 import '../auth/auth_provider.dart';
 import 'card_model.dart';
 import 'card_repository.dart';
 import '../../theme/bottom_action_bar.dart';
-import '../../theme/brand_button.dart';
+import '../../theme/pill_button.dart';
 import '../../theme/initials_avatar.dart';
 import '../../theme/profile_card_surface.dart';
 import 'card_format.dart';
@@ -200,7 +202,12 @@ class _PortfolioFormScreenState extends State<PortfolioFormScreen> {
     final hint = Theme.of(context).textTheme.bodySmall;
 
     final fields = ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.sm,
+        AppSpacing.screen,
+        AppSpacing.xl,
+      ),
       children: [
         const _SectionTitle(Icons.person_outline, 'About you'),
         _field(
@@ -300,13 +307,14 @@ class _PortfolioFormScreenState extends State<PortfolioFormScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
+          leading: const CircleBackButton(),
+          leadingWidth: 68,
           title: Text(_isEditing ? 'Edit portfolio' : 'New portfolio'),
         ),
         // The main button stays fixed at the bottom while the form scrolls.
         bottomNavigationBar: BottomActionBar(
-          child: BrandButton(
+          child: PillButton(
             label: _isEditing ? 'Save changes' : 'Create portfolio',
-            icon: Icons.check,
             isLoading: _isSaving,
             onPressed: canSave ? _save : null,
           ),
@@ -362,7 +370,7 @@ class _PortfolioFormScreenState extends State<PortfolioFormScreen> {
       padding: const EdgeInsets.fromLTRB(12, 4, 4, 0),
       decoration: BoxDecoration(
         border: Border.all(color: scheme.outlineVariant),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(22),
       ),
       child: Column(
         children: [

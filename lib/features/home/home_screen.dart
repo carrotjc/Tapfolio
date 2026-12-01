@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../theme/stat_chip.dart';
+import '../../theme/app_spacing.dart';
+import '../../theme/circle_icon_button.dart';
+import '../../theme/glass_card.dart';
 import '../../app_messages.dart';
 import '../../app_routes.dart';
 import '../auth/auth_provider.dart';
 import '../card/card_model.dart';
 import '../card/card_repository.dart';
-import '../../theme/brand_button.dart';
+import '../../theme/pill_button.dart';
 import '../../theme/tapfolio_logo.dart';
 import 'portfolio_tile.dart';
 
@@ -120,15 +124,15 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         // The brand in the top-left corner, like a product header.
         centerTitle: false,
-        titleSpacing: 20,
+        titleSpacing: AppSpacing.screen,
         title: const TapfolioWordmark(height: 28),
         actions: [
-          IconButton(
+          CircleIconButton(
             tooltip: 'Settings',
-            icon: const Icon(Icons.settings_outlined),
+            icon: Icons.settings_outlined,
             onPressed: () => Navigator.pushNamed(context, AppRoutes.settings),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpacing.lg),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -178,10 +182,9 @@ class _HomeScreenState extends State<HomeScreen> {
                             'Scan a blank NFC sticker to create your first '
                             'portfolio.',
                         action: SizedBox(
-                          width: 240,
-                          child: BrandButton(
+                          width: 300,
+                          child: PillButton(
                             label: 'Scan a sticker',
-                            icon: Icons.nfc_rounded,
                             onPressed: _openScan,
                           ),
                         ),
@@ -236,28 +239,12 @@ class _Header extends StatelessWidget {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text('My portfolios', style: theme.textTheme.headlineMedium),
+              Text('My portfolios', style: theme.textTheme.displaySmall),
               // Hidden when empty: the empty message already says so.
               if (count != null && count > 0)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: 0.12),
-                    border: Border.all(
-                      color: scheme.primary.withValues(alpha: 0.35),
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    '$count ${count == 1 ? 'portfolio' : 'portfolios'}',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                StatChip(
+                  label: '$count ${count == 1 ? 'portfolio' : 'portfolios'}',
+                  highlight: true,
                 ),
             ],
           ),
@@ -269,7 +256,7 @@ class _Header extends StatelessWidget {
 
 /// Page padding shared by every state, with room at the bottom so the
 /// Scan button never covers the last card.
-const _pagePadding = EdgeInsets.fromLTRB(16, 4, 16, 96);
+const _pagePadding = AppSpacing.screenPadding;
 
 /// The header, then the cards: one column on phones, two on wide screens.
 class _PortfolioList extends StatelessWidget {
@@ -346,7 +333,7 @@ class _LoadingView extends StatelessWidget {
         for (var i = 0; i < 3; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Card(
+            child: GlassCard(
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(

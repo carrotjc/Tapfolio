@@ -8,7 +8,7 @@ void main() {
   testWidgets('login form shows errors for empty fields', (tester) async {
     await pumpApp(tester);
 
-    await tester.tap(find.text('Sign in'));
+    await tester.tap(find.text('Login'));
     await tester.pump();
 
     expect(find.text('Enter your email.'), findsOneWidget);
@@ -23,11 +23,14 @@ void main() {
       FakeAuthService.demoEmail,
     );
     await tester.enterText(find.byType(TextFormField).at(1), 'wrong-password');
-    await tester.tap(find.text('Sign in'));
+    await tester.tap(find.text('Login'));
     await settle(tester);
 
     expect(find.text('Email or password is incorrect.'), findsOneWidget);
-    expect(find.text('Welcome back'), findsOneWidget); // still on login
+    expect(
+      find.text('Your portfolio is one tap away.'),
+      findsOneWidget,
+    ); // still on login
   });
 
   testWidgets('demo login shows my portfolios, sign out returns to login', (
@@ -50,7 +53,7 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Sign out'));
     await settle(tester);
 
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Your portfolio is one tap away.'), findsOneWidget);
   });
 
   testWidgets('delete asks first, then removes the portfolio', (tester) async {

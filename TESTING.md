@@ -42,7 +42,7 @@ Fake data resets every time the app restarts.
 | `scan_screen_test.dart` | 7 | Each scan result on screen; full register flow (form → save → write sticker); **asks before replacing data on a sticker**; the searching pulse moves, but stands still when "remove animations" is on |
 | `settings_screen_test.dart` | 3 | Email and mode shown, sign out (Cancel and confirm), info dialogs |
 | `fake_card_repository_test.dart` | 3 | Create, read, update, delete on the fake database; list returns only the owner's portfolios |
-| `theme_test.dart` | 5 | Dark is the default; the choice is saved and restored after a restart; unknown saved value falls back to dark; exact brand colors and Sora font; Settings switch changes the whole app |
+| `theme_test.dart` | 5 | Dark is the default; the choice is saved and restored after a restart; unknown saved value falls back to dark; exact brand colors, Poppins font and grey pill text fields; Settings switch changes the whole app |
 | `logo_test.dart` | 4 | Logo symbol, wordmark and app icon draw without errors in dark and light; screen readers hear "Tapfolio"; login shows the wordmark |
 | `startup_splash_test.dart` | 4 | Startup animation plays while the app loads underneath, blocks taps while playing, then gets out of the way; "remove animations" setting gives a short still version; does not replay after sign in / sign out |
 | `responsive_test.dart` | 1 (runs at 2 sizes) | Every screen on a 320 × 568 phone and a 1440 × 900 desktop, using the longest allowed text in every field. Fails if anything overflows |
@@ -63,13 +63,18 @@ Fill in the **Result** column while testing (Pass / Fail + note).
 
 | # | Steps | Expected result | Result |
 |---|---|---|---|
-| A1 | Tap **Sign in** with empty fields | "Enter your email." and "Enter your password." under the fields | |
-| A2 | Demo email + wrong password → Sign in | Message "Email or password is incorrect."; stays on login | |
-| A3 | **Use demo account** → Sign in | Spinner, then dashboard; message "Signed in successfully." | |
+| A1 | Tap **Login** with empty fields | "Enter your email." and "Enter your password." under the fields | |
+| A2 | Demo email + wrong password → Login | Message "Email or password is incorrect."; stays on login | |
+| A3 | **Use demo account** → Login | Spinner, then dashboard; message "Signed in successfully." | |
 | A4 | Create an account → two different passwords | "Passwords do not match." | |
 | A5 | Register `student@example.com` again | "An account already uses that email." | |
 | A6 | Register a new email (matching passwords) | Dashboard with "No portfolios yet" | |
 | A7 | Tap the eye icon in a password field | Password is shown / hidden | |
+| A8 | Tick **Remember me** → Login → Settings → Sign out | Login screen opens with the email already filled in and Remember me ticked | |
+| A9 | Untick **Remember me** → Login → sign out | Email field is empty again | |
+| A10 | **Forgot password?** → Send link with an empty email | "Enter your email." in the dialog | |
+| A11 | **Forgot password?** → `student@example.com` → Send link | "Demo mode: a reset link would be sent to student@example.com." | |
+| A12 | **Forgot password?** → `nobody@example.com` → Send link | "No account uses that email." | |
 
 ### Dashboard (demo account)
 
@@ -122,12 +127,12 @@ Fill in the **Result** column while testing (Pass / Fail + note).
 | T2 | Sign out → Cancel | Stays signed in | |
 | T3 | Sign out → Sign out | Spinner, then login screen with "Signed out." | |
 | T5 | Appearance → **Light**, go back; restart the app | Whole app turns light and **stays light after restart**; **Dark** switches back | |
-| T6 | Look at the login screen in dark and light | Tapfolio wordmark: custom T with blue waves + "apfolio"; T is white on dark, navy on light | |
+| T6 | Look at the login screen in dark and light | Like the design: wordmark, "Your portfolio is one tap away.", grey pill fields with icons, Remember me + Forgot password?, blue pill **Login** button, "New to Tapfolio? Create an account" link. Poppins font everywhere | |
 | T7 | Install on the phone, look at the home screen | Tapfolio app icon (navy square, white T, blue waves) instead of the Flutter logo | |
-| T8 | Start the app | Navy screen (no white flash) → T fades in with a glow → waves light up and rings ripple out → "apfolio" slides in → fades into the app (~2.6 s) | |
+| T8 | Start the app | Black screen (no white flash) → T fades in with a glow → waves light up and rings ripple out → "apfolio" slides in → fades into the app (~2.6 s) | |
 | T9 | Sign in, sign out, go back and forth | The animation does **not** play again until the app is restarted | |
 | T10 | Phone: Settings → Accessibility → "Remove animations" on → start the app | Short still logo (~0.7 s), no movement | |
-| T11 | Login on a phone-width window, then a wide window (≥ 900 px) | Phone: wordmark top-left, big heading, form without a box. Wide: brand panel ("Your portfolio, one tap away.") on the left, form on the right | |
+| T11 | Watch any screen for 20 seconds | The two blue glows (top, bottom-right) drift slowly; with "Remove animations" on they stand still. Opening another screen does not make them jump | |
 | T12 | Dashboard | Wordmark top-left, "My portfolios" + count badge, cards with gradient initials and info chips; ⋮ → Delete is red. Wide window: 2 columns | |
 | T13 | New account (empty dashboard) | Tapfolio symbol in a glow, "No portfolios yet", **Scan a sticker** button opens the scan screen | |
 | T14 | Open a portfolio | Profile card (gradient initials, name, title, ownership badge, small T in the corner); Links show the owner's title first; **Edit portfolio** fixed at the bottom (own portfolio only) | |

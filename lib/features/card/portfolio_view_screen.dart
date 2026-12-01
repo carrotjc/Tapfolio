@@ -2,10 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../theme/stat_chip.dart';
+import '../../theme/app_spacing.dart';
+import '../../theme/circle_icon_button.dart';
+import '../../theme/glass_card.dart';
 import '../../app_messages.dart';
 import '../../app_routes.dart';
 import '../../theme/bottom_action_bar.dart';
-import '../../theme/brand_button.dart';
+import '../../theme/pill_button.dart';
 import '../../theme/initials_avatar.dart';
 import '../../theme/profile_card_surface.dart';
 import '../auth/auth_provider.dart';
@@ -71,27 +75,32 @@ class _PortfolioViewScreenState extends State<PortfolioViewScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Portfolio')),
+      appBar: AppBar(
+        leading: const CircleBackButton(),
+        leadingWidth: 68,
+        title: const Text('Portfolio'),
+      ),
       // Only the owner gets the Edit button, fixed at the bottom.
       bottomNavigationBar: isMine
           ? BottomActionBar(
-              child: BrandButton(
-                label: 'Edit portfolio',
-                icon: Icons.edit_outlined,
-                onPressed: _edit,
-              ),
+              child: PillButton(label: 'Edit portfolio', onPressed: _edit),
             )
           : null,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screen,
+              AppSpacing.sm,
+              AppSpacing.screen,
+              AppSpacing.xxl,
+            ),
             children: [
               _ProfileCard(card: _card, isMine: isMine),
               if (_card.bio.isNotEmpty) ...[
                 const _SectionTitle('About'),
-                Card(
+                GlassCard(
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: Text(_card.bio, style: theme.textTheme.bodyLarge),
@@ -186,41 +195,14 @@ class _OwnerBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final color = isMine ? scheme.primary : scheme.onSurfaceVariant;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isMine ? Icons.verified_user_outlined : Icons.visibility_outlined,
-            size: 16,
-            color: color,
-          ),
-          const SizedBox(width: 6),
-          Text(
-            isMine ? 'Your portfolio' : 'View only',
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
+    return StatChip(
+      icon: isMine ? Icons.verified_user_outlined : Icons.visibility_outlined,
+      label: isMine ? 'Your portfolio' : 'View only',
+      highlight: isMine,
     );
   }
 }
 
-/// A card with one row per detail: tinted icon, value, label, copy icon.
-/// Used for "Contact", "Links" and "Sticker link".
 class _DetailsCard extends StatelessWidget {
   const _DetailsCard({
     required this.rows,
@@ -238,8 +220,7 @@ class _DetailsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    return GlassCard(
       child: Column(
         children: [
           for (var i = 0; i < rows.length; i++) ...[

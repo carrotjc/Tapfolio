@@ -64,6 +64,15 @@ class FakeAuthService implements AuthService {
     _setUser(null);
   }
 
+  /// Demo mode: no email is really sent. It only checks the account exists.
+  @override
+  Future<void> sendPasswordReset({required String email}) async {
+    await Future<void>.delayed(_fakeDelay);
+    if (!_passwords.containsKey(email.trim().toLowerCase())) {
+      throw const AuthException('No account uses that email.');
+    }
+  }
+
   void _setUser(AppUser? user) {
     _currentUser = user;
     _changes.add(user);

@@ -30,15 +30,24 @@ void main() {
     });
   });
 
-  test('themes use the exact brand colors and the Sora font', () {
+  test('themes use the exact brand colors and the Poppins font', () {
     final dark = AppTheme.dark;
-    expect(dark.colorScheme.surface, AppColors.midnightNavy);
-    expect(dark.colorScheme.surfaceContainer, AppColors.deepNavy);
+    expect(dark.colorScheme.surface, AppColors.black);
+    expect(dark.colorScheme.surfaceContainerHigh, AppColors.graphite);
     expect(dark.colorScheme.primary, AppColors.electricBlue);
-    expect(dark.colorScheme.secondary, AppColors.electricViolet);
-    expect(dark.colorScheme.onSurface, AppColors.softWhite);
     expect(dark.colorScheme.onSurfaceVariant, AppColors.mutedSilver);
-    expect(dark.textTheme.bodyMedium?.fontFamily, 'Sora');
+    expect(dark.textTheme.bodyMedium?.fontFamily, 'Poppins');
+    // Text fields are see-through glass pills (filled, rounded).
+    expect(dark.inputDecorationTheme.filled, isTrue);
+    expect(dark.inputDecorationTheme.fillColor, AppColors.glassFill);
+    // Cards are glass: see-through fill, thin white border, radius 28.
+    expect(dark.cardTheme.color, AppColors.glassFill);
+    final cardShape = dark.cardTheme.shape! as RoundedRectangleBorder;
+    expect(cardShape.side.color, AppColors.glassBorder);
+    expect(cardShape.borderRadius, BorderRadius.circular(28));
+    // Big headings: light weight with tight letter spacing.
+    expect(dark.textTheme.displaySmall?.fontWeight, FontWeight.w300);
+    expect(dark.textTheme.displaySmall?.letterSpacing, -1.5);
 
     final light = AppTheme.light;
     expect(light.brightness, Brightness.light);

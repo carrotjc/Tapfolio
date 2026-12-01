@@ -14,14 +14,16 @@ void main() {
 
     expect(splash, findsOneWidget);
     // The app is already loading underneath (not waiting for the splash).
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Your portfolio is one tap away.'), findsOneWidget);
 
     await tester.pump(StartupSplash.duration); // past the end
-    await settle(tester);
+    // Not settle(): with animations on, the background glows drift
+    // forever, so "wait until nothing moves" would never finish.
+    await tester.pump(const Duration(seconds: 1));
     expect(splash, findsNothing);
 
     // Taps work again.
-    await tester.tap(find.text('Sign in'));
+    await tester.tap(find.text('Login'));
     await tester.pump();
     expect(find.text('Enter your email.'), findsOneWidget);
   });
@@ -30,10 +32,10 @@ void main() {
     await pumpApp(tester, wait: false, reduceMotion: false);
     await tester.pump(const Duration(milliseconds: 500));
 
-    await tester.tap(find.text('Sign in'), warnIfMissed: false);
+    await tester.tap(find.text('Login'), warnIfMissed: false);
     await tester.pump();
     expect(find.text('Enter your email.'), findsNothing);
-    await settle(tester);
+    await tester.pump(StartupSplash.duration); // let the splash finish
   });
 
   testWidgets('"remove animations" setting gives a short still version', (
@@ -70,7 +72,7 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Sign out'));
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Your portfolio is one tap away.'), findsOneWidget);
     expect(splash, findsNothing); // back on login, no animation again
     await settle(tester);
   });
