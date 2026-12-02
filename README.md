@@ -28,7 +28,8 @@ The switch between fake data and Firebase is `useFakeData` in
 lib/
   main.dart            app start, providers, theme
   app_routes.dart      all named routes
-  theme/               brand colors, Poppins font, dark + light themes,
+  theme/               brand colors, Poppins font, dark (glass) + light themes,
+                       shared widgets (AppBackground, GlassCard, PillButton...),
                        theme switch, brand background
   app_config.dart      fake/real switch, public link, version
   app_messages.dart    showMessage() for pop-up messages

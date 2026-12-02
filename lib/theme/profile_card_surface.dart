@@ -16,22 +16,25 @@ class ProfileCardSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    // Same glass look as GlassCard (dark) / white card (light), with an
+    // extra blue glow in the lower right, like light hitting the card.
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: scheme.outlineVariant),
-        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: isDark ? AppColors.glassBorder : AppColors.lightBorder,
+        ),
+        color: isDark ? AppColors.glassFill : Colors.white,
         gradient: RadialGradient(
           center: const Alignment(1.0, 1.1),
           radius: 1.3,
           colors: [
             AppColors.glowBlue.withValues(alpha: isDark ? 0.40 : 0.16),
             AppColors.electricBlue.withValues(alpha: isDark ? 0.12 : 0.06),
-            scheme.surfaceContainer,
+            isDark ? AppColors.glassFill : Colors.white,
           ],
           stops: const [0.0, 0.45, 1.0],
         ),

@@ -142,7 +142,7 @@ class SettingsScreen extends StatelessWidget {
                   // break onto two lines).
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                      final showIcons = constraints.maxWidth >= 300;
+                      final showIcons = constraints.maxWidth >= 360;
                       Icon? icon(IconData data) =>
                           showIcons ? Icon(data) : null;
                       return SizedBox(

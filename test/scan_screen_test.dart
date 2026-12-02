@@ -107,7 +107,7 @@ void main() {
 
     await tester.tap(find.text('Scan another sticker'));
     await settle(tester);
-    expect(find.text('Hold your phone near a sticker'), findsOneWidget);
+    expect(find.text('Hold your phone near the sticker'), findsOneWidget);
   });
 
   testWidgets('searching pulse moves, but stands still with reduced motion', (

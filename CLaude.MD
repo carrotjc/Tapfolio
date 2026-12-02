@@ -35,11 +35,16 @@ Flutter, Dart, Material 3, Provider, Navigator named routes, firebase_core,
 firebase_auth, cloud_firestore, nfc_manager (check its current API, do not use
 old tutorials), shared_preferences (saves the theme choice and the "Remember me" email).
 Brand colors, Poppins font, dark (default) + light themes live in lib/theme/; screens never hard-code
-colors. Shared brand pieces in lib/theme/: BrandButton (one main action per
-screen), BottomActionBar (keeps that button fixed at the bottom),
-InitialsAvatar, ProfileCardSurface, BrandBackground (black + two slowly
-drifting blue glows, still when "remove animations" is on), PillInputBorder
-(grey pill text fields). The logo is drawn in code (lib/theme/tapfolio_logo.dart); after
+colors. Look: "glass on a dark gradient". Shared brand pieces in lib/theme/:
+AppBackground (navy-to-black gradient + slowly drifting blue glows, still
+when "remove animations" is on), GlassCard (see-through card, blur; white
+card with soft shadow in light mode), PillButton (main action outside Login:
+white pill + dark circle with an arrow; `secondary` = see-through pill),
+BrandButton (blue pill, Login only), CircleIconButton / CircleBackButton
+(round 44 px top-bar buttons), StatChip (small fact pills), BottomActionBar,
+InitialsAvatar, ProfileCardSurface, PillInputBorder (pill text fields).
+Spacing scale in app_spacing.dart (4/8/12/16/24/32, screen padding 24).
+The logo is drawn in code (lib/theme/tapfolio_logo.dart); after
 changing it, regenerate the Android/web icons with
 `flutter test tool/generate_icons.dart`. Folder structure is feature-first:
 lib/features/{auth,card,home,nfc,settings,splash}.
@@ -51,6 +56,9 @@ lib/features/{auth,card,home,nfc,settings,splash}.
 - Login design applied (from the user's SVG): black background, Poppins,
   pill fields/buttons, Remember me, Forgot password? (AuthService
   .sendPasswordReset). Other screens follow through the theme.
+- Glass restyle done: type scale (display 40-48 light, title 20-24,
+  body 14 at 70%, caption 12 at 50%), glass cards, white pill buttons,
+  round top-bar buttons. Login keeps its blue button (user's choice).
 - UI phase done: every screen works with fake data (`useFakeData = true` in
   lib/app_config.dart). Screens only use the `AuthService` / `CardRepository`
   contracts, so Firebase = new implementations + flip the switch.

@@ -42,7 +42,7 @@ Fake data resets every time the app restarts.
 | `scan_screen_test.dart` | 7 | Each scan result on screen; full register flow (form → save → write sticker); **asks before replacing data on a sticker**; the searching pulse moves, but stands still when "remove animations" is on |
 | `settings_screen_test.dart` | 3 | Email and mode shown, sign out (Cancel and confirm), info dialogs |
 | `fake_card_repository_test.dart` | 3 | Create, read, update, delete on the fake database; list returns only the owner's portfolios |
-| `theme_test.dart` | 5 | Dark is the default; the choice is saved and restored after a restart; unknown saved value falls back to dark; exact brand colors, Poppins font and grey pill text fields; Settings switch changes the whole app |
+| `theme_test.dart` | 5 | Dark is the default; the choice is saved and restored after a restart; unknown saved value falls back to dark; exact brand colors, Poppins font, glass text fields and cards, light display headings; Settings switch changes the whole app |
 | `logo_test.dart` | 4 | Logo symbol, wordmark and app icon draw without errors in dark and light; screen readers hear "Tapfolio"; login shows the wordmark |
 | `startup_splash_test.dart` | 4 | Startup animation plays while the app loads underneath, blocks taps while playing, then gets out of the way; "remove animations" setting gives a short still version; does not replay after sign in / sign out |
 | `responsive_test.dart` | 1 (runs at 2 sizes) | Every screen on a 320 × 568 phone and a 1440 × 900 desktop, using the longest allowed text in every field. Fails if anything overflows |
@@ -110,6 +110,9 @@ Fill in the **Result** column while testing (Pass / Fail + note).
 
 ### Scan (pretend stickers)
 
+Open Scan, then tap **Use a pretend sticker** at the bottom and pick one of
+the stickers below (Chrome and the emulator have no NFC).
+
 | # | Steps | Expected result | Result |
 |---|---|---|---|
 | S1 | Blank sticker → Register → fill in → Create | "Writing to the sticker…", then "Sticker registered" with the link; **Done** → new card on the dashboard | |
@@ -137,8 +140,12 @@ Fill in the **Result** column while testing (Pass / Fail + note).
 | T13 | New account (empty dashboard) | Tapfolio symbol in a glow, "No portfolios yet", **Scan a sticker** button opens the scan screen | |
 | T14 | Open a portfolio | Profile card (gradient initials, name, title, ownership badge, small T in the corner); Links show the owner's title first; **Edit portfolio** fixed at the bottom (own portfolio only) | |
 | T15 | Edit form: scroll to the bottom; on a wide window type a new name | **Save changes** always visible at the bottom; wide window shows a live preview that updates while typing | |
-| T16 | Open Scan | Rings keep rippling out from the Tapfolio symbol while waiting, reading and writing; results show a colored circle (violet = not registered, blue = yours, grey = someone else's) and the portfolio with gradient initials | |
+| T16 | Open Scan | Like the design: plain back arrow, "Scan" title, blue circle with a contactless icon in a big blue glow, three thin blue rings rippling out (still with "Remove animations" on), "Hold your phone near the sticker", the hint under it, blue **Cancel** (goes back), and a small **Use a pretend sticker** button at the bottom that opens the sticker list. Results show a colored circle (violet = not registered, blue = yours, grey = someone else's) | |
 | T17 | Settings | Gradient initial next to your email, tinted icons on every row, red Sign out | |
+| T18 | Dark mode, any screen except Login | Glass look: navy-to-black background, see-through cards with a thin white border and blurred background; main button is a **white pill + dark circle with ↗** (both parts work); outlined buttons are see-through pills | |
+| T19 | Back, Settings and ⋮ buttons | Round 44 px see-through buttons; back on the Edit form still asks "Discard changes?" | |
+| T20 | Light mode (Settings → Light) | Off-white background, white cards with soft shadows (no glass), main button a white pill with shadow + navy circle | |
+| T21 | Dashboard heading | "My portfolios" big and light (thin font), info chips are small rounded pills | |
 | T4 | About Tapfolio → View licenses | Version 1.0.0; licenses page opens | |
 
 ### Responsive layout

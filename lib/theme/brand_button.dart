@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_theme.dart';
 
-/// The main call-to-action button: a solid electric-blue pill with a soft
-/// blue glow under it. Use it for the ONE most important action on a screen
-/// (Login, Create portfolio, Save changes...). Other buttons stay plain.
+/// The blue main button of the login screen: a solid electric-blue pill
+/// with a soft blue glow under it (from the login design).
+/// Every other screen uses PillButton (white pill + arrow) instead.
 ///
 /// It is a normal FilledButton underneath, so keyboard, focus and screen
 /// readers work the same as any button.

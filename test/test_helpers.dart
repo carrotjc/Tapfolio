@@ -80,9 +80,18 @@ Future<void> signInAsDemo(WidgetTester tester) async {
   await settle(tester);
 }
 
-/// From the dashboard: Scan -> pretend sticker -> result screen.
+/// From the dashboard: Scan -> "Use a pretend sticker" -> pick one ->
+/// result screen.
 Future<void> scanPretendTag(WidgetTester tester, String label) async {
   await tester.tap(find.text('Scan'));
+  await settle(tester);
+  // The button sits at the bottom edge, where a pop-up message (e.g.
+  // "Signed in successfully.") could cover it.
+  ScaffoldMessenger.of(
+    tester.element(find.byType(Scaffold).last),
+  ).clearSnackBars();
+  await settle(tester);
+  await tester.tap(find.text('Use a pretend sticker'));
   await settle(tester);
   await tester.tap(find.text(label));
   await settle(tester);

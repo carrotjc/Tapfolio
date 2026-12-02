@@ -103,6 +103,7 @@ void main() {
         'My sticker',
         "Someone else's sticker",
       ]) {
+        await tapVisible(tester, find.text('Use a pretend sticker'));
         await tapVisible(tester, find.text(tag));
         await tapVisible(tester, find.text('Scan another sticker'));
       }

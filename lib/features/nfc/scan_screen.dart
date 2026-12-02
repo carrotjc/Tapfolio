@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../theme/circle_icon_button.dart';
 import '../../theme/glass_card.dart';
 import '../../app_config.dart';
 import '../../app_messages.dart';
@@ -185,86 +184,168 @@ class _ScanScreenState extends State<ScanScreen> {
     return PopScope(
       canPop: !busy, // don't leave in the middle of reading or writing
       child: Scaffold(
-        appBar: AppBar(
-          leading: const CircleBackButton(),
-          leadingWidth: 68,
-          title: const Text('Scan a sticker'),
-        ),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-              children: switch (_stage) {
-                _Stage.waiting => _waitingView(),
-                _Stage.reading => _busyView(
-                  'Reading the sticker...',
-                  'Keep the phone still.',
-                ),
-                _Stage.result => _resultView(_result!),
-                _Stage.writing => _busyView(
-                  'Writing to the sticker...',
-                  'Keep holding it still.',
-                ),
-                _Stage.written => _writtenView(_writtenCard!),
-              },
+        // Plain back arrow and a short title, like the scan design.
+        appBar: AppBar(title: const Text('Scan')),
+        body: switch (_stage) {
+          _Stage.waiting => _searchingView(
+            title: 'Hold your phone near the sticker',
+            message:
+                'Keep the back of your phone on the sticker until it is read',
+            waiting: true,
+          ),
+          _Stage.reading => _searchingView(
+            title: 'Reading the sticker...',
+            message: 'Keep the phone still.',
+          ),
+          _Stage.writing => _searchingView(
+            title: 'Writing to the sticker...',
+            message: 'Keep holding it still.',
+          ),
+          _Stage.result || _Stage.written => Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                children: _stage == _Stage.result
+                    ? _resultView(_result!)
+                    : _writtenView(_writtenCard!),
+              ),
             ),
           ),
-        ),
+        },
       ),
     );
   }
 
-  List<Widget> _waitingView() {
+  /// The design's scanning layout: rings in the middle, the instruction
+  /// under them, and (while waiting) a blue Cancel link.
+  ///
+  /// Spacers spread everything over the screen; on small screens it
+  /// scrolls instead of overflowing.
+  Widget _searchingView({
+    required String title,
+    required String message,
+    bool waiting = false,
+  }) {
     final theme = Theme.of(context);
-    return [
-      const Center(child: ScanPulse()),
-      const SizedBox(height: 8),
-      _ResultText(
-        title: 'Hold your phone near a sticker',
-        message: 'Pretend mode: Chrome has no NFC, so pick a sticker below.',
-        titleStyle: theme.textTheme.titleLarge,
-      ),
-      const SizedBox(height: 28),
-      Padding(
-        padding: const EdgeInsets.only(left: 4, bottom: 10),
-        child: Text('Pretend stickers', style: theme.textTheme.titleSmall),
-      ),
-      GlassCard(
-        child: Column(
-          children: [
-            for (var i = 0; i < pretendTags.length; i++) ...[
-              if (i > 0) const Divider(height: 1, indent: 72),
-              ListTile(
-                shape: const RoundedRectangleBorder(),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 4,
+    final scheme = theme.colorScheme;
+
+    return SafeArea(
+      top: false,
+      child: CustomScrollView(
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Column(
+                    children: [
+                      const Spacer(flex: 3),
+                      const ScanPulse(),
+                      const Spacer(flex: 3),
+                      Text(
+                        title,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        message,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurface.withValues(alpha: 0.85),
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      if (waiting) ...[
+                        const SizedBox(height: 48),
+                        TextButton(
+                          onPressed: () => Navigator.maybePop(context),
+                          style: TextButton.styleFrom(
+                            foregroundColor: scheme.primary,
+                            textStyle: theme.textTheme.titleMedium?.copyWith(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          child: const Text('Cancel'),
+                        ),
+                      ],
+                      const Spacer(flex: 2),
+                      // No NFC yet (Chrome / emulator): pick a pretend
+                      // sticker instead. Small, at the bottom, so the screen
+                      // still looks like the real thing.
+                      if (waiting)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: TextButton.icon(
+                            onPressed: _pickPretendTag,
+                            style: TextButton.styleFrom(
+                              foregroundColor: scheme.onSurfaceVariant,
+                            ),
+                            icon: const Icon(Icons.science_outlined, size: 18),
+                            label: const Text('Use a pretend sticker'),
+                          ),
+                        )
+                      else
+                        const SizedBox(height: 64),
+                    ],
+                  ),
                 ),
-                leading: _TintedIcon(pretendTags[i].icon),
-                title: Text(pretendTags[i].label),
-                subtitle: Text(
-                  pretendTags[i].url ?? '(empty)',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _scan(pretendTags[i]),
               ),
-            ],
-          ],
-        ),
+            ),
+          ),
+        ],
       ),
-    ];
+    );
   }
 
-  List<Widget> _busyView(String title, String message) {
-    return [
-      const SizedBox(height: 32),
-      const Center(child: ScanPulse()),
-      const SizedBox(height: 8),
-      _ResultText(title: title, message: message),
-    ];
+  /// Opens the list of pretend stickers; "scans" the one that is picked.
+  Future<void> _pickPretendTag() async {
+    final theme = Theme.of(context);
+    final tag = await showModalBottomSheet<PretendTag>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      backgroundColor: theme.dialogTheme.backgroundColor,
+      builder: (sheetContext) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Pretend stickers', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 4),
+              Text(
+                'Chrome and the emulator have no NFC. Pick a sticker to '
+                'test each case.',
+                style: theme.textTheme.bodySmall,
+              ),
+              const SizedBox(height: 12),
+              for (final tag in pretendTags)
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  leading: _TintedIcon(tag.icon),
+                  title: Text(tag.label),
+                  subtitle: Text(
+                    tag.url ?? '(empty)',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.pop(sheetContext, tag),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (tag != null && mounted) await _scan(tag);
   }
 
   List<Widget> _resultView(ScanResult result) {
@@ -405,15 +486,10 @@ class _TintedIcon extends StatelessWidget {
 }
 
 class _ResultText extends StatelessWidget {
-  const _ResultText({
-    required this.title,
-    required this.message,
-    this.titleStyle,
-  });
+  const _ResultText({required this.title, required this.message});
 
   final String title;
   final String message;
-  final TextStyle? titleStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -422,11 +498,9 @@ class _ResultText extends StatelessWidget {
       children: [
         Text(
           title,
-          style:
-              titleStyle ??
-              theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),
