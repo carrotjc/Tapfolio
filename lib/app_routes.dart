@@ -38,12 +38,49 @@ class AppRoutes {
     register: (_) => const RegisterScreen(),
     scan: (_) => const ScanScreen(),
     settings: (_) => const SettingsScreen(),
-    portfolioForm: (context) => PortfolioFormScreen(
+    portfolioForm: (context) {
       // Read the data that was passed with pushNamed(..., arguments: card).
-      card: ModalRoute.of(context)!.settings.arguments as CardModel?,
-    ),
-    portfolioView: (context) => PortfolioViewScreen(
-      card: ModalRoute.of(context)!.settings.arguments! as CardModel,
-    ),
+      // Anything that is not a CardModel = create a new portfolio.
+      final arguments = ModalRoute.of(context)?.settings.arguments;
+      return PortfolioFormScreen(
+        card: arguments is CardModel ? arguments : null,
+      );
+    },
+    portfolioView: (context) {
+      // This screen needs a portfolio. Without one, show "not found"
+      // instead of crashing.
+      final arguments = ModalRoute.of(context)?.settings.arguments;
+      return arguments is CardModel
+          ? PortfolioViewScreen(card: arguments)
+          : const NotFoundScreen(message: 'Portfolio not found');
+    },
   };
+
+  /// Used by MaterialApp for a route name that is not in [routes].
+  static Route<void> unknownRoute(RouteSettings settings) {
+    return MaterialPageRoute<void>(
+      settings: settings,
+      builder: (_) => const AppBackground(child: NotFoundScreen()),
+    );
+  }
+}
+
+/// A simple "not found" page with a back arrow.
+class NotFoundScreen extends StatelessWidget {
+  const NotFoundScreen({super.key, this.message = 'Page not found'});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(message, textAlign: TextAlign.center),
+        ),
+      ),
+    );
+  }
 }

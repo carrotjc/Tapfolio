@@ -13,8 +13,9 @@ import '../../theme/pill_button.dart';
 import '../../theme/initials_avatar.dart';
 import 'scan_logic.dart';
 import 'scan_pulse.dart';
+import 'sticker_service.dart';
 
-/// A pretend sticker for testing without NFC (Chrome / emulator).
+/// A pretend sticker for testing without NFC (Chrome and the tests).
 class PretendTag {
   const PretendTag(this.label, this.icon, this.url);
 
@@ -47,16 +48,18 @@ const pretendTags = [
 ];
 
 /// The steps of the scan screen, in order.
-enum _Stage { waiting, reading, result, writing, written }
+/// `unavailable` = NFC is off, missing, or a sticker could not be read.
+enum _Stage { waiting, reading, result, writing, written, unavailable }
 
 /// Scan screen: read a sticker, show what it is, and register blank ones.
 ///
 /// Flow for an unregistered sticker:
 ///   result -> (ask before overwriting old data) -> form -> save portfolio
-///   -> write its link to the sticker -> done
+///   -> tap the same sticker again -> write its link -> done
 ///
-/// For now the "sticker" is picked from [pretendTags]. Reading and writing a
-/// real sticker is added later and tested on a real Android phone.
+/// On the phone the sticker is read with real NFC ([StickerService]).
+/// In Chrome and the tests there is no NFC, so the user picks one of the
+/// [pretendTags] instead.
 class ScanScreen extends StatefulWidget {
   const ScanScreen({super.key});
 
@@ -65,18 +68,87 @@ class ScanScreen extends StatefulWidget {
 }
 
 class _ScanScreenState extends State<ScanScreen> {
+  /// Real NFC on the phone, pretend in Chrome / tests.
+  late final StickerService _stickers = context.read<StickerService>();
+
   _Stage _stage = _Stage.waiting;
   ScanResult? _result;
   CardModel? _writtenCard;
 
-  /// Step 1: "read" the sticker and decide what it is.
-  Future<void> _scan(PretendTag tag) async {
-    setState(() => _stage = _Stage.reading);
+  /// The serial number of the scanned sticker, so the link is only written
+  /// to that same sticker. Null for pretend stickers.
+  String? _stickerId;
+
+  /// Why NFC cannot be used right now (shown in the `unavailable` stage).
+  String _problem = '';
+
+  /// A portfolio that was saved, but its link could not be written to a
+  /// sticker yet (e.g. the phone moved away). The next "Register" tries to
+  /// write it again, so the user does not fill in the form twice.
+  CardModel? _unwrittenCard;
+
+  @override
+  void initState() {
+    super.initState();
+    // Real NFC: start listening as soon as the screen is open.
+    if (!_stickers.isPretend) _listen();
+  }
+
+  @override
+  void dispose() {
+    // Leaving the screen: stop waiting for a sticker.
+    _stickers.cancel();
+    super.dispose();
+  }
+
+  /// Real NFC only: checks that NFC is on, then waits for a sticker.
+  Future<void> _listen() async {
+    final status = await _stickers.status();
+    if (!mounted) return;
+    if (status != NfcStatus.ready) {
+      _showProblem(
+        status == NfcStatus.off
+            ? 'NFC is turned off. Turn it on in your phone settings, '
+                  'then tap Try again.'
+            : 'This phone does not have NFC, so it cannot read stickers.',
+      );
+      return;
+    }
+
+    setState(() => _stage = _Stage.waiting);
     try {
-      await Future<void>.delayed(const Duration(milliseconds: 600));
+      final read = await _stickers.read();
       if (!mounted) return;
+      await _check(read.content, stickerId: read.stickerId);
+    } on StickerCancelled {
+      return; // the user left or cancelled on purpose
+    } catch (error) {
+      if (!mounted) return;
+      _showProblem(
+        error is StickerException
+            ? error.message
+            : 'Could not read the sticker. Please try again.',
+      );
+    }
+  }
+
+  void _showProblem(String message) {
+    setState(() {
+      _problem = message;
+      _stage = _Stage.unavailable;
+    });
+  }
+
+  /// Step 1: decide what the sticker is (blank / mine / someone else's).
+  /// [content] = what is on the sticker (null = blank).
+  Future<void> _check(String? content, {String? stickerId}) async {
+    setState(() {
+      _stage = _Stage.reading;
+      _stickerId = stickerId;
+    });
+    try {
       final result = await checkTag(
-        tagUrl: tag.url,
+        tagUrl: content,
         repository: context.read<CardRepository>(),
         myUserId: context.read<AuthProvider>().user?.id ?? '',
       );
@@ -85,23 +157,43 @@ class _ScanScreenState extends State<ScanScreen> {
         _result = result;
         _stage = _Stage.result;
       });
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
-      setState(() => _stage = _Stage.waiting);
-      ScaffoldMessenger.of(context)
-          .showMessage('Could not check the sticker. Please try again.');
+      ScaffoldMessenger.of(context).showMessage(
+        cardErrorMessage(
+          error,
+          'Could not check the sticker. Please try again.',
+        ),
+      );
+      _scanAnother();
     }
+  }
+
+  /// A pretend sticker was picked (Chrome / tests).
+  Future<void> _scanPretend(PretendTag tag) async {
+    setState(() => _stage = _Stage.reading);
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    if (!mounted) return;
+    await _check(tag.url);
   }
 
   /// Step 2 (unregistered only): fill in the form, then write the sticker.
   Future<void> _register() async {
-    final result = _result!;
+    final result = _result;
+    if (result == null) return;
 
     // Rule: never overwrite data on a sticker without asking first.
     if (result.existingData != null && !await _confirmOverwrite(result)) {
       return;
     }
     if (!mounted) return;
+
+    // Already saved earlier, only the writing failed: just try again.
+    final unwritten = _unwrittenCard;
+    if (unwritten != null) {
+      await _write(unwritten);
+      return;
+    }
 
     // The form returns the saved portfolio (with its new id), or null if
     // the user went back without saving.
@@ -111,16 +203,41 @@ class _ScanScreenState extends State<ScanScreen> {
     await _write(saved);
   }
 
-  /// Step 3: write the portfolio's link to the sticker (pretend for now).
+  /// Step 3: write the portfolio's link to the sticker.
+  /// Real NFC: the user holds the same sticker to the phone again.
   Future<void> _write(CardModel card) async {
     setState(() => _stage = _Stage.writing);
-    await Future<void>.delayed(const Duration(milliseconds: 800));
-    if (!mounted) return;
-    setState(() {
-      _writtenCard = card;
-      _stage = _Stage.written;
-    });
-    ScaffoldMessenger.of(context).showMessage('Sticker registered.');
+    try {
+      await _stickers.writeUrl(card.publicUrl, sameStickerId: _stickerId);
+      if (!mounted) return;
+      setState(() {
+        _writtenCard = card;
+        _unwrittenCard = null;
+        _stage = _Stage.written;
+      });
+      ScaffoldMessenger.of(context).showMessage('Sticker registered.');
+    } on StickerCancelled {
+      if (!mounted) return;
+      // Cancelled: the portfolio is saved, the sticker is not written yet.
+      setState(() {
+        _unwrittenCard = card;
+        _stage = _Stage.result;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      // Go back to the result so the user can try again.
+      setState(() {
+        _unwrittenCard = card;
+        _stage = _Stage.result;
+      });
+      ScaffoldMessenger.of(context).showMessage(
+        error is StickerException
+            ? '${error.message} Your portfolio is saved; tap Register to '
+                  'try again.'
+            : 'Could not write to the sticker. Your portfolio is saved; '
+                  'tap Register to try again.',
+      );
+    }
   }
 
   Future<bool> _confirmOverwrite(ScanResult result) async {
@@ -153,7 +270,9 @@ class _ScanScreenState extends State<ScanScreen> {
       _stage = _Stage.waiting;
       _result = null;
       _writtenCard = null;
+      _stickerId = null;
     });
+    if (!_stickers.isPretend) _listen();
   }
 
   void _open(String route, CardModel card) {
@@ -171,7 +290,7 @@ class _ScanScreenState extends State<ScanScreen> {
     setState(() {
       _result = ScanResult(
         outcome: ScanOutcome.mine,
-        message: _result!.message,
+        message: _result?.message ?? 'This sticker is registered to you.',
         card: saved,
       );
     });
@@ -179,10 +298,14 @@ class _ScanScreenState extends State<ScanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final busy = _stage == _Stage.reading || _stage == _Stage.writing;
+    final pretend = _stickers.isPretend;
 
     return PopScope(
-      canPop: !busy, // don't leave in the middle of reading or writing
+      // Don't leave while the database is being checked, or while a
+      // pretend sticker is being "written". (Real writing waits for the
+      // user, so leaving is allowed: it cancels the wait.)
+      canPop:
+          _stage != _Stage.reading && !(pretend && _stage == _Stage.writing),
       child: Scaffold(
         // Plain back arrow and a short title, like the scan design.
         appBar: AppBar(title: const Text('Scan')),
@@ -191,16 +314,25 @@ class _ScanScreenState extends State<ScanScreen> {
             title: 'Hold your phone near the sticker',
             message:
                 'Keep the back of your phone on the sticker until it is read',
-            waiting: true,
+            showCancel: true,
+            showPretend: pretend,
           ),
           _Stage.reading => _searchingView(
             title: 'Reading the sticker...',
             message: 'Keep the phone still.',
           ),
-          _Stage.writing => _searchingView(
+          _Stage.writing when pretend => _searchingView(
             title: 'Writing to the sticker...',
             message: 'Keep holding it still.',
           ),
+          _Stage.writing => _searchingView(
+            title: 'Tap the same sticker again',
+            message:
+                'Hold it on the back of your phone to save your link. '
+                'Keep it still until it is done.',
+            onCancel: _stickers.cancel,
+          ),
+          _Stage.unavailable => _problemView(),
           _Stage.result || _Stage.written => Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
@@ -218,14 +350,16 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   /// The design's scanning layout: rings in the middle, the instruction
-  /// under them, and (while waiting) a blue Cancel link.
+  /// under them, and a blue Cancel link when [showCancel] or [onCancel].
   ///
   /// Spacers spread everything over the screen; on small screens it
   /// scrolls instead of overflowing.
   Widget _searchingView({
     required String title,
     required String message,
-    bool waiting = false,
+    bool showCancel = false,
+    bool showPretend = false,
+    VoidCallback? onCancel,
   }) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -261,10 +395,11 @@ class _ScanScreenState extends State<ScanScreen> {
                         ),
                         textAlign: TextAlign.center,
                       ),
-                      if (waiting) ...[
+                      if (showCancel || onCancel != null) ...[
                         const SizedBox(height: 48),
                         TextButton(
-                          onPressed: () => Navigator.maybePop(context),
+                          onPressed:
+                              onCancel ?? () => Navigator.maybePop(context),
                           style: TextButton.styleFrom(
                             foregroundColor: scheme.primary,
                             textStyle: theme.textTheme.titleMedium?.copyWith(
@@ -276,10 +411,10 @@ class _ScanScreenState extends State<ScanScreen> {
                         ),
                       ],
                       const Spacer(flex: 2),
-                      // No NFC yet (Chrome / emulator): pick a pretend
-                      // sticker instead. Small, at the bottom, so the screen
-                      // still looks like the real thing.
-                      if (waiting)
+                      // No NFC (Chrome / emulator): pick a pretend sticker
+                      // instead. Small, at the bottom, so the screen still
+                      // looks like the real thing.
+                      if (showPretend)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 16),
                           child: TextButton.icon(
@@ -300,6 +435,46 @@ class _ScanScreenState extends State<ScanScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  /// NFC is off / missing, or the sticker could not be read.
+  Widget _problemView() {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _StatusIcon(Icons.portable_wifi_off, scheme.error),
+              Text(
+                'Cannot scan right now',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                _problem,
+                style: theme.textTheme.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 32),
+              PillButton(label: 'Try again', onPressed: _listen),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: () => Navigator.maybePop(context),
+                child: const Text('Cancel'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -345,7 +520,7 @@ class _ScanScreenState extends State<ScanScreen> {
         ),
       ),
     );
-    if (tag != null && mounted) await _scan(tag);
+    if (tag != null && mounted) await _scanPretend(tag);
   }
 
   List<Widget> _resultView(ScanResult result) {
@@ -361,6 +536,15 @@ class _ScanScreenState extends State<ScanScreen> {
       ScanOutcome.unregistered => [
         _StatusIcon(Icons.add_card_outlined, scheme.secondary),
         _ResultText(title: 'Not registered', message: result.message),
+        if (_unwrittenCard != null) ...[
+          const SizedBox(height: 20),
+          _InfoBox(
+            icon: Icons.save_outlined,
+            text:
+                'Your saved portfolio "${_unwrittenCard!.fullName}" will be '
+                'written to this sticker.',
+          ),
+        ],
         if (result.existingData != null) ...[
           const SizedBox(height: 20),
           _InfoBox(

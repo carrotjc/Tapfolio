@@ -16,7 +16,11 @@ class AuthProvider extends ChangeNotifier {
     : _authService =
           authService ??
           (useFakeData ? FakeAuthService() : FirebaseAuthService()) {
-    // Listen for sign in / sign out for as long as the app runs.
+    _listen();
+  }
+
+  /// Listen for sign in / sign out for as long as the app runs.
+  void _listen() {
     _subscription = _authService.userChanges().listen(
       (user) {
         _user = user;
@@ -32,8 +36,18 @@ class AuthProvider extends ChangeNotifier {
     );
   }
 
+  /// "Try again" after the sign-in status could not be checked:
+  /// stop the old listener and start a new one.
+  void retry() {
+    _subscription.cancel();
+    _isReady = false;
+    _hasError = false;
+    notifyListeners();
+    _listen();
+  }
+
   final AuthService _authService;
-  late final StreamSubscription<AppUser?> _subscription;
+  late StreamSubscription<AppUser?> _subscription;
 
   AppUser? _user;
   bool _isReady = false; // false until we know if someone is signed in
@@ -44,6 +58,9 @@ class AuthProvider extends ChangeNotifier {
   bool get isReady => _isReady;
   bool get hasError => _hasError;
   bool get isLoading => _isLoading;
+
+  /// True when the fake (demo) login is used. Login shows the demo account.
+  bool get isDemo => _authService is FakeAuthService;
 
   Future<void> signIn({required String email, required String password}) {
     return _run(() => _authService.signIn(email: email, password: password));

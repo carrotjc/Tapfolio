@@ -1,8 +1,14 @@
-/// One switch for the whole app.
+import 'package:flutter/foundation.dart';
+
+/// Demo or real? Decided automatically:
 ///
-/// `true`  = UI-first phase: no Firebase, fake data in memory, runs in Chrome.
-/// `false` = real phase: Firebase Auth + Cloud Firestore.
-const bool useFakeData = true;
+/// - In Chrome (`kIsWeb`): demo. Fake login, fake data in memory and
+///   pretend stickers, because Chrome has no NFC and Firebase is only set
+///   up for Android.
+/// - On the phone: real. Firebase Auth, Cloud Firestore and real NFC.
+///
+/// To try the demo on the phone, temporarily change this to `true`.
+const bool useFakeData = kIsWeb;
 
 /// Shown in Settings. Keep it the same as `version:` in pubspec.yaml.
 const appVersion = '1.0.0';

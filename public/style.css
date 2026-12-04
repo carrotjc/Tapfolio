@@ -1,0 +1,169 @@
+/* Tapfolio public page: same look as the app ("glass on a dark gradient"),
+   with a light version when the visitor's phone is in light mode. */
+
+:root {
+  --blue: #2a69fe;
+  --glow-blue: #567cea;
+  --bg-top: #0b1a3d;
+  --bg-bottom: #000000;
+  --text: #f5f7ff;
+  --muted: rgba(245, 247, 255, 0.6);
+  --glass: rgba(255, 255, 255, 0.07);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --pill: #ffffff;
+  --pill-text: #0a1230;
+  --circle: #0d1426;
+  --shadow: none;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg-top: #f8f9fd;
+    --bg-bottom: #eceff7;
+    --text: #0a1230;
+    --muted: rgba(10, 18, 48, 0.6);
+    --glass: #ffffff;
+    --glass-border: rgba(10, 18, 48, 0.08);
+    --pill: #0a1230;
+    --pill-text: #ffffff;
+    --circle: #2a69fe;
+    --shadow: 0 10px 30px rgba(10, 18, 48, 0.08);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  font-family: 'Poppins', system-ui, sans-serif;
+  color: var(--text);
+  background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+  background-attachment: fixed;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The soft blue glows behind the card. */
+.glow {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+}
+.glow-top { width: 420px; height: 320px; top: -140px; left: 50%; transform: translateX(-50%); background: rgba(42, 105, 254, 0.45); }
+.glow-bottom { width: 320px; height: 320px; bottom: -160px; right: -120px; background: rgba(86, 124, 234, 0.35); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .glow-top { animation: drift 18s ease-in-out infinite alternate; }
+}
+@keyframes drift {
+  from { transform: translateX(-60%); }
+  to { transform: translateX(-40%); }
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 40px 16px 24px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.state { margin: auto 0; text-align: center; padding: 48px 8px; }
+.muted { color: var(--muted); font-size: 14px; }
+.error-title { font-weight: 300; font-size: 32px; letter-spacing: -1px; margin: 0 0 8px; }
+
+.spinner {
+  width: 36px; height: 36px; margin: 0 auto 16px;
+  border: 3px solid var(--glass-border);
+  border-top-color: var(--blue);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 28px;
+  padding: 32px 20px 20px;
+  text-align: center;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--shadow);
+}
+
+.avatar {
+  width: 88px; height: 88px; margin: 0 auto 16px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 30px; font-weight: 600; color: #fff;
+  background: linear-gradient(135deg, var(--glow-blue), var(--blue));
+  box-shadow: 0 0 40px rgba(42, 105, 254, 0.45);
+}
+
+.name {
+  font-weight: 300;
+  font-size: clamp(28px, 8vw, 40px);
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.headline { color: var(--muted); font-size: 15px; margin: 8px 0 0; overflow-wrap: anywhere; }
+.bio { font-size: 14px; line-height: 1.6; margin: 16px 0 0; opacity: 0.85; overflow-wrap: anywhere; white-space: pre-line; }
+
+.contacts { display: grid; gap: 8px; margin-top: 24px; text-align: left; }
+.contact, .link {
+  display: flex;
+  border-radius: 18px;
+  padding: 12px 16px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+.contact { flex-direction: column; }
+.contact-label { font-size: 12px; color: var(--muted); }
+.contact-value { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
+a.contact:hover, a.link:hover { border-color: var(--blue); }
+
+.section-title { font-size: 12px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); text-align: left; margin: 24px 0 8px; }
+.links { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; text-align: left; }
+.link { align-items: center; justify-content: space-between; gap: 12px; }
+.link-text { display: flex; flex-direction: column; min-width: 0; }
+.link-title { font-weight: 500; font-size: 14px; overflow-wrap: anywhere; }
+.link-url { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Main button: pill + round arrow, like the app. */
+.pill {
+  margin-top: 24px;
+  width: 100%;
+  height: 56px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--pill);
+  color: var(--pill-text);
+  font: 600 15px 'Poppins', system-ui, sans-serif;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 6px 0 24px;
+  cursor: pointer;
+}
+.pill-arrow {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--circle); color: #fff; font-size: 18px;
+  flex: none;
+}
+.pill-arrow.small { width: 32px; height: 32px; font-size: 14px; }
+
+.footer { margin-top: auto; padding-top: 32px; text-align: center; font-size: 12px; color: var(--muted); }
+
+.logo { border-radius: 24px; margin-bottom: 16px; }

@@ -6,9 +6,9 @@ The sticker stores only a link; the portfolio itself is stored online.
 This document explains how the app was tested: the automated tests, a manual
 test checklist, and what cannot be tested yet.
 
-**Current phase:** UI-first. All screens work with **fake data** (no Firebase,
-no real NFC), so the app can be tested in Chrome. Firebase and real NFC tests
-will be added in the next phases (see the last section).
+**Current phase:** all features are built. In **Chrome** the app runs as a
+demo (fake data, pretend stickers). On the **Android phone** it uses real
+Firebase and real NFC. The real-phone checklist is in section 4.
 
 ---
 
@@ -16,11 +16,12 @@ will be added in the next phases (see the last section).
 
 | What | Command |
 |---|---|
-| Run the app in Chrome | `flutter run -d chrome` |
+| Run the demo in Chrome | `flutter run -d chrome` |
+| Run the real app on the phone | `flutter run` (phone connected, NFC on) |
 | Run all automated tests | `flutter test` |
 | Check the code for problems | `flutter analyze` |
 
-**Demo account:** `student@example.com` / `password123`
+**Demo account (Chrome only):** `student@example.com` / `password123`
 (or tap **Use demo account** on the login screen).
 
 Fake data resets every time the app restarts.
@@ -29,7 +30,7 @@ Fake data resets every time the app restarts.
 
 ## 2. Automated tests
 
-63 automated tests. Last result: **all passed**, and `flutter analyze` found
+79 automated tests. Last result: **all passed**, and `flutter analyze` found
 **no issues**.
 
 | Test file | Tests | What it checks |
@@ -45,6 +46,9 @@ Fake data resets every time the app restarts.
 | `theme_test.dart` | 5 | Dark is the default; the choice is saved and restored after a restart; unknown saved value falls back to dark; exact brand colors, Poppins font, glass text fields and cards, light display headings; Settings switch changes the whole app |
 | `logo_test.dart` | 4 | Logo symbol, wordmark and app icon draw without errors in dark and light; screen readers hear "Tapfolio"; login shows the wordmark |
 | `startup_splash_test.dart` | 4 | Startup animation plays while the app loads underneath, blocks taps while playing, then gets out of the way; "remove animations" setting gives a short still version; does not replay after sign in / sign out |
+| `ndef_codec_test.dart` | 5 | A link is turned into sticker bytes with the right short code (4 = "https://"), and read back the same; blank / text / other data are described correctly; broken bytes do not crash |
+| `real_nfc_flow_test.dart` | 7 | The scan screen with a stand-in for the phone's NFC: NFC off / no NFC messages + Try again; blank sticker -> form -> link written **to the same sticker**; write fails -> message, Register retries without the form; text on a sticker asks before replacing; read error + Try again; my own sticker recognised |
+| `error_handling_test.dart` | 4 | Sign-in check fails → message + **Try again** works; an unexpected login error still shows a message; portfolio page opened without a portfolio shows "Portfolio not found"; unknown page shows "Page not found" (no crashes) |
 | `responsive_test.dart` | 1 (runs at 2 sizes) | Every screen on a 320 × 568 phone and a 1440 × 900 desktop, using the longest allowed text in every field. Fails if anything overflows |
 
 ---
@@ -155,14 +159,75 @@ the stickers below (Chrome and the emulator have no NFC).
 | R1 | Chrome DevTools (F12) → phone view → iPhone SE | Nothing cut off; footer links wrap to a second line | |
 | R2 | Wide Chrome window | Content stays centered (max ~600 px), not stretched | |
 
+### Error handling (where each error is caught)
+
+| Where it can fail | What the user sees |
+|---|---|
+| Firebase cannot start (real mode) | "Tapfolio could not start…" screen instead of a crash |
+| Phone storage cannot be read/saved (theme, Remember me) | App still works with the default theme / empty email; nothing shown |
+| Sign-in status cannot be checked | Message + **Try again** button |
+| Login, register, forgot password, sign out | Friendly message for known errors; "Something went wrong. Please try again." for anything else |
+| Dashboard list cannot load | Error message + retry |
+| Save / delete portfolio fails | "Could not save/delete. Please try again." (form stays open, nothing lost) |
+| Sticker cannot be checked | "Could not check the sticker. Please try again." |
+| Sticker cannot be written | Message; the portfolio is already saved, so **Register** retries the write without the form again |
+| Copy to clipboard fails | "Could not copy. Please try again." |
+| Portfolio page opened without data / unknown page | "Portfolio not found" / "Page not found" |
+| Broken portfolio data in Firestore | Missing optional fields become empty; broken links are skipped |
+
 ---
 
-## 4. Not tested yet (next phases)
+## 4. Real phone checklist (to do)
 
-| Area | Why not yet | How it will be tested |
+Before testing: do the one-time setup in README.md -> "Going live"
+(enable Email/Password, create Firestore, `firebase deploy`).
+Use NTAG213/215/216 stickers. Turn NFC on.
+
+### Firebase
+
+| # | Steps | Expected result | Result |
+|---|---|---|---|
+| F1 | Register a new account | Empty dashboard; account visible in Firebase console -> Authentication | |
+| F2 | Log out, log in with a wrong password | "Email or password is incorrect." | |
+| F3 | Forgot password? with your real email | "Reset link sent..." and the email arrives | |
+| F4 | Create a portfolio (via a sticker, see N1) | Appears on the dashboard and in Firestore -> `cards` with your `ownerId` | |
+| F5 | Edit it, then close and reopen the app | Changes are still there | |
+| F6 | Delete it | Gone from the dashboard and from Firestore | |
+| F7 | Turn on airplane mode -> pull to refresh / save | "Check your internet connection..." message (save gives up after 15 s) | |
+| F8 | Second account: scan the first account's sticker | "Someone else's sticker", view only | |
+
+### NFC
+
+| # | Steps | Expected result | Result |
+|---|---|---|---|
+| N1 | Scan -> hold a **blank** sticker | "Not registered - The sticker is blank." -> Register -> form -> "Tap the same sticker again" -> hold it -> "Sticker registered" | |
+| N2 | Scan the sticker from N1 again | "Your sticker" with Edit and View | |
+| N3 | Sticker with other data (e.g. written by another app) -> Register | "Replace the data on this sticker?" first | |
+| N4 | At "Tap the same sticker again", hold a **different** sticker | "This is a different sticker..."; Register tries again without the form | |
+| N5 | Move the sticker away while writing | "Could not write... Your portfolio is saved"; Register retries | |
+| N6 | Turn NFC off -> open Scan | "NFC is turned off..." + Try again | |
+| N7 | Delete the portfolio, scan its sticker | "...that portfolio does not exist anymore" (can be registered again) | |
+| N8 | A sticker is never locked | After N1, another app (e.g. NFC Tools) can still rewrite it | |
+
+### Public page
+
+| # | Steps | Expected result | Result |
+|---|---|---|---|
+| P1 | Close the app, tap the sticker with any phone (even without the app) | Browser opens the portfolio page with the name, details and links | |
+| P2 | Tap **Save contact** | A contact file downloads / opens Contacts | |
+| P3 | Open `https://tapfolio-cd6af.web.app/card/doesnotexist` | "Portfolio not found" | |
+| P4 | Type `<b>hi</b>` in a bio, open the page | Shown as plain text, not bold | |
+| P5 | Phone in light mode | Page uses the light colors | |
+
+## 5. Not tested yet
+
+Everything is built. Until the phone tests in section 4 are done, these
+parts are only checked by the automated tests (with stand-ins), not with the
+real services:
+
+| Area | Checked so far by | Still needs |
 |---|---|---|
-| Firebase Auth (real accounts) | Fake login is used in the UI phase | Register / login / wrong password with real accounts |
-| Firestore (real saving) | Fake database is used | Create, edit, delete; check the data in the Firebase console; data stays after restart |
-| Firestore security rules | Needs Firebase | A second account must **not** be able to edit or delete someone else's portfolio |
-| Reading / writing real stickers | Chrome and the emulator have no NFC | On a real Android phone with blank and used NTAG stickers |
-| Public portfolio web page | Not built yet | Tap a sticker with a phone that does not have the app; invalid id shows "Portfolio not found" |
+| Firebase Auth + Firestore | Same screens with fake services | Section 4, F1-F8 |
+| Firestore security rules | Written in `firestore.rules` | F8 + trying to edit someone else's portfolio |
+| Real stickers | `real_nfc_flow_test`, `ndef_codec_test` | Section 4, N1-N8 |
+| Public page | Parsing and safety checked with sample data | Section 4, P1-P5 |

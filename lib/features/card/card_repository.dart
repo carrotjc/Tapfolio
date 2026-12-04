@@ -4,14 +4,17 @@ import 'card_model.dart';
 
 /// What every portfolio data source must be able to do (the CRUD list).
 ///
-/// There will be two versions:
-/// - `FakeCardRepository`: in memory, for the UI-first phase (now).
-/// - a Firestore version, added in the Firebase phase.
+/// There are two versions:
+/// - `FakeCardRepository`: in memory, for the demo in Chrome and the tests.
+/// - `FirestoreCardRepository`: real Cloud Firestore, on the phone.
 /// Screens only use this type, so they never know which one is running.
 ///
 /// It extends [ChangeNotifier] so screens can listen and reload the list
 /// after something is created, updated or deleted.
 abstract class CardRepository extends ChangeNotifier {
+  /// True for the fake (demo) data. Settings shows "Demo mode" or "Online".
+  bool get isDemo;
+
   /// READ (list): only the portfolios owned by [ownerId].
   Future<List<CardModel>> myCards(String ownerId);
 
@@ -26,4 +29,21 @@ abstract class CardRepository extends ChangeNotifier {
 
   /// DELETE: removes the portfolio with this id.
   Future<void> deleteCard(String id);
+}
+
+/// A database error that already has a friendly message for the user,
+/// e.g. "Check your internet connection and try again."
+class CardException implements Exception {
+  const CardException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// The message to show for [error]: the friendly one from a
+/// [CardException], or [fallback] for anything else.
+String cardErrorMessage(Object error, String fallback) {
+  return error is CardException ? error.message : fallback;
 }

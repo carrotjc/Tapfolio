@@ -20,6 +20,9 @@ class FakeCardRepository extends CardRepository {
 
   static const _fakeDelay = Duration(milliseconds: 300);
 
+  @override
+  bool get isDemo => true;
+
   final List<CardModel> _cards = [
     CardModel(
       id: 'fake-card-1',

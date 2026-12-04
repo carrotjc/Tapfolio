@@ -59,11 +59,20 @@ lib/features/{auth,card,home,nfc,settings,splash}.
 - Glass restyle done: type scale (display 40-48 light, title 20-24,
   body 14 at 70%, caption 12 at 50%), glass cards, white pill buttons,
   round top-bar buttons. Login keeps its blue button (user's choice).
-- UI phase done: every screen works with fake data (`useFakeData = true` in
-  lib/app_config.dart). Screens only use the `AuthService` / `CardRepository`
-  contracts, so Firebase = new implementations + flip the switch.
-- Next: Firebase (flutterfire configure, Firestore repository, allow owner-only
-  `list` in rules), then real NFC in scan_screen.dart, then public/ page.
+- All features built (not yet tested on a real phone):
+  - Mode is automatic: `useFakeData = kIsWeb` (Chrome = demo with fake data
+    and pretend stickers; phone = real Firebase + NFC). Tests inject fakes.
+  - Firebase: FirestoreCardRepository (friendly CardException messages,
+    15 s timeout); Android config from google-services.json (no
+    firebase_options.dart needed); rules allow owner-only `list` + validate.
+  - NFC: StickerService contract; NfcStickerService (real, nfc_manager 4.3)
+    and PretendStickerService. Writes only to the same sticker that was
+    scanned; never locks. ndef_codec.dart = link <-> bytes (unit tested).
+  - public/: card.html + card.js + style.css, reads Firestore REST (no SDK),
+    textContent only, safe links only, "Portfolio not found". firebase.json
+    rewrites /card/** to card.html.
+- Next: user does the console setup + `firebase deploy`, then tests on the
+  phone (TESTING.md section 4) and reports errors to fix.
 - Testing notes live in TESTING.md; keep them updated.
 
 ## Working style

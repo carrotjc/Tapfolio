@@ -165,10 +165,12 @@ class _PortfolioFormScreenState extends State<PortfolioFormScreen> {
         _isEditing ? 'Changes saved.' : 'Portfolio created.',
       );
       navigator.pop(saved);
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       setState(() => _isSaving = false);
-      messenger.showMessage('Could not save. Please try again.');
+      messenger.showMessage(
+        cardErrorMessage(error, 'Could not save. Please try again.'),
+      );
     }
   }
 

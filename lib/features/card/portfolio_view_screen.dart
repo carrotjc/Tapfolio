@@ -39,8 +39,12 @@ class _PortfolioViewScreenState extends State<PortfolioViewScreen> {
 
   Future<void> _copy(String label, String value) async {
     final messenger = ScaffoldMessenger.of(context);
-    await Clipboard.setData(ClipboardData(text: value));
-    messenger.showMessage('$label copied.');
+    try {
+      await Clipboard.setData(ClipboardData(text: value));
+      messenger.showMessage('$label copied.');
+    } catch (_) {
+      messenger.showMessage('Could not copy. Please try again.');
+    }
   }
 
   /// Opens the edit form. The form returns the saved card, so this screen

@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app_messages.dart';
-import '../../app_config.dart';
 import '../../app_routes.dart';
 import '../../theme/brand_button.dart';
 import 'auth_form_layout.dart';
@@ -87,6 +86,9 @@ class _LoginScreenState extends State<LoginScreen> {
       messenger.showMessage('Signed in successfully.');
     } on AuthException catch (error) {
       messenger.showMessage(error.message);
+    } catch (_) {
+      // Any other problem (should not happen, but never fail silently).
+      messenger.showMessage('Something went wrong. Please try again.');
     }
   }
 
@@ -102,13 +104,17 @@ class _LoginScreenState extends State<LoginScreen> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await context.read<AuthProvider>().sendPasswordReset(email: email);
+      if (!mounted) return;
       messenger.showMessage(
-        useFakeData
+        context.read<AuthProvider>().isDemo
             ? 'Demo mode: a reset link would be sent to $email.'
             : 'Reset link sent to $email. Check your inbox.',
       );
     } on AuthException catch (error) {
       messenger.showMessage(error.message);
+    } catch (_) {
+      // Any other problem (should not happen, but never fail silently).
+      messenger.showMessage('Something went wrong. Please try again.');
     }
   }
 
@@ -128,7 +134,7 @@ class _LoginScreenState extends State<LoginScreen> {
       subtitle: 'Sign in to manage your NFC portfolios.',
       formKey: _formKey,
       fields: [
-        if (useFakeData) ...[
+        if (context.read<AuthProvider>().isDemo) ...[
           _DemoBanner(onUse: isLoading ? null : _fillDemoAccount),
           const SizedBox(height: 20),
         ],

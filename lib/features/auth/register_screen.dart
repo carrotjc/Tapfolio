@@ -46,6 +46,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       navigator.popUntil((route) => route.isFirst);
     } on AuthException catch (error) {
       messenger.showMessage(error.message);
+    } catch (_) {
+      // Any other problem (should not happen, but never fail silently).
+      messenger.showMessage('Something went wrong. Please try again.');
     }
   }
 

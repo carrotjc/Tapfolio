@@ -8,6 +8,7 @@ import '../../app_config.dart';
 import '../../app_messages.dart';
 import '../auth/auth_provider.dart';
 import '../auth/auth_service.dart';
+import '../card/card_repository.dart';
 import '../../theme/initials_avatar.dart';
 import '../../theme/tapfolio_logo.dart';
 import '../../theme/theme_controller.dart';
@@ -50,6 +51,9 @@ class SettingsScreen extends StatelessWidget {
       messenger.showMessage('Signed out.');
     } on AuthException catch (error) {
       messenger.showMessage(error.message);
+    } catch (_) {
+      // Any other problem (should not happen, but never fail silently).
+      messenger.showMessage('Something went wrong. Please try again.');
     }
   }
 
@@ -81,6 +85,8 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final scheme = Theme.of(context).colorScheme;
+    // Demo = fake data in memory; Online = saved in Cloud Firestore.
+    final isDemo = context.read<CardRepository>().isDemo;
 
     return Scaffold(
       appBar: AppBar(
@@ -181,14 +187,12 @@ class SettingsScreen extends StatelessWidget {
               GlassCard(
                 child: ListTile(
                   leading: _RowIcon(
-                    useFakeData
-                        ? Icons.science_outlined
-                        : Icons.cloud_done_outlined,
+                    isDemo ? Icons.science_outlined : Icons.cloud_done_outlined,
                     scheme.primary,
                   ),
-                  title: Text(useFakeData ? 'Demo mode' : 'Online'),
+                  title: Text(isDemo ? 'Demo mode' : 'Online'),
                   subtitle: Text(
-                    useFakeData
+                    isDemo
                         ? 'Fake data on this device. Changes reset when the '
                               'app restarts.'
                         : 'Your portfolios are saved in the cloud.',

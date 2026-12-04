@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Only our own files and Firestore may be loaded: blocks injected scripts. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src https://firestore.googleapis.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:">
+  <title>Tapfolio</title>
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/card.js" defer></script>
+</head>
+<body>
+  <div class="glow glow-top"></div>
+  <div class="glow glow-bottom"></div>
+
+  <main class="page">
+    <!-- 1. While loading -->
+    <section id="loading" class="state">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="muted">Loading portfolio…</p>
+    </section>
+
+    <!-- 2. Bad id / deleted portfolio / no internet -->
+    <section id="error" class="state" hidden>
+      <h1 id="error-title" class="error-title">Portfolio not found</h1>
+      <p id="error-message" class="muted">This sticker does not point to a portfolio anymore.</p>
+    </section>
+
+    <!-- 3. The portfolio. Every text is filled in by card.js with textContent. -->
+    <article id="card" class="card" hidden>
+      <div class="avatar" id="initials" aria-hidden="true"></div>
+      <h1 id="full-name" class="name"></h1>
+      <p id="headline" class="headline" hidden></p>
+      <p id="bio" class="bio" hidden></p>
+
+      <div id="contacts" class="contacts"></div>
+
+      <section id="links-section" hidden>
+        <h2 class="section-title">Links</h2>
+        <ul id="links" class="links"></ul>
+      </section>
+
+      <button id="save-contact" class="pill" type="button">
+        <span>Save contact</span>
+        <span class="pill-arrow" aria-hidden="true">↗</span>
+      </button>
+    </article>
+
+    <footer class="footer">Made with <strong>Tapfolio</strong></footer>
+  </main>
+</body>
+</html>

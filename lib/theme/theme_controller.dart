@@ -24,7 +24,17 @@ class ThemeController extends ChangeNotifier {
     if (mode == _mode) return;
     _mode = mode;
     notifyListeners();
-    _prefs?.setString(_key, mode.name); // "dark", "light" or "system"
+    _save(mode);
+  }
+
+  /// Saves the choice ("dark", "light" or "system"). If saving fails, the
+  /// new theme still works now; it is only forgotten after a restart.
+  Future<void> _save(ThemeMode mode) async {
+    try {
+      await _prefs?.setString(_key, mode.name);
+    } catch (_) {
+      // Ignore: not worth bothering the user about.
+    }
   }
 
   /// Unknown or missing value -> dark, the brand default.

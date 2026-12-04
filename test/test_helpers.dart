@@ -7,6 +7,7 @@ import 'package:tapfolio_v1/features/auth/auth_provider.dart';
 import 'package:tapfolio_v1/features/auth/fake_auth_service.dart';
 import 'package:tapfolio_v1/features/card/card_repository.dart';
 import 'package:tapfolio_v1/features/card/fake_card_repository.dart';
+import 'package:tapfolio_v1/features/nfc/sticker_service.dart';
 import 'package:tapfolio_v1/theme/app_theme.dart';
 import 'package:tapfolio_v1/theme/theme_controller.dart';
 
@@ -22,6 +23,7 @@ Future<void> pumpApp(
   Size screenSize = const Size(540, 1200),
   bool wait = true,
   bool reduceMotion = true,
+  StickerService? stickers,
 }) async {
   tester.view.physicalSize = screenSize * 2;
   tester.view.devicePixelRatio = 2.0;
@@ -49,6 +51,10 @@ Future<void> pumpApp(
         ),
         ChangeNotifierProvider<CardRepository>(
           create: (_) => FakeCardRepository(),
+        ),
+        // Pretend stickers, unless a test passes its own (e.g. fake NFC).
+        Provider<StickerService>(
+          create: (_) => stickers ?? PretendStickerService(),
         ),
       ],
       // Same theme setup as main.dart, so tests see the real app.
@@ -87,9 +93,8 @@ Future<void> scanPretendTag(WidgetTester tester, String label) async {
   await settle(tester);
   // The button sits at the bottom edge, where a pop-up message (e.g.
   // "Signed in successfully.") could cover it.
-  ScaffoldMessenger.of(
-    tester.element(find.byType(Scaffold).last),
-  ).clearSnackBars();
+  ScaffoldMessenger.of(tester.element(find.byType(Scaffold).last))
+      .clearSnackBars();
   await settle(tester);
   await tester.tap(find.text('Use a pretend sticker'));
   await settle(tester);

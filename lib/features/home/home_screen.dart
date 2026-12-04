@@ -111,8 +111,10 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       await _repository.deleteCard(card.id);
       messenger.showMessage('Portfolio deleted.');
-    } catch (_) {
-      messenger.showMessage('Could not delete. Please try again.');
+    } catch (error) {
+      messenger.showMessage(
+        cardErrorMessage(error, 'Could not delete. Please try again.'),
+      );
     }
   }
 
@@ -162,7 +164,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   header: header,
                   icon: Icons.cloud_off_outlined,
                   title: 'Could not load your portfolios',
-                  message: 'Check your connection and try again.',
+                  message: cardErrorMessage(
+                    snapshot.error!,
+                    'Check your connection and try again.',
+                  ),
                   action: OutlinedButton.icon(
                     onPressed: _load,
                     icon: const Icon(Icons.refresh),

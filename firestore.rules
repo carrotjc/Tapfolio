@@ -1,16 +1,44 @@
 rules_version = '2';
+
+// Who may read and change portfolios. Firebase checks these rules on the
+// server, so a changed app or a sticker can never get around them.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /cards/{cardId} {
+
+      // Anyone (even without the app or an account) may open ONE portfolio
+      // by its id. This is what the public page does after a sticker tap.
       allow get: if true;
-      allow list: if false;
+
+      // Listing is only allowed for your own portfolios (the dashboard).
+      // A query that could return someone else's portfolio is refused,
+      // so nobody can download everyone's data.
+      allow list: if request.auth != null
+        && resource.data.ownerId == request.auth.uid;
+
+      // Create: signed in, you must be the owner, and the data must be valid.
       allow create: if request.auth != null
-        && request.resource.data.ownerId == request.auth.uid;
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidCard(request.resource.data);
+
+      // Update: only the owner, the owner cannot be changed, data valid.
       allow update: if request.auth != null
         && resource.data.ownerId == request.auth.uid
-        && request.resource.data.ownerId == resource.data.ownerId;
+        && request.resource.data.ownerId == resource.data.ownerId
+        && isValidCard(request.resource.data);
+
+      // Delete: only the owner.
       allow delete: if request.auth != null
         && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Same limits as the app's form (portfolio_validators.dart).
+    function isValidCard(data) {
+      return data.fullName is string
+        && data.fullName.size() > 0
+        && data.fullName.size() <= 60
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 200))
+        && (!('links' in data) || (data.links is list && data.links.size() <= 5));
     }
   }
 }
